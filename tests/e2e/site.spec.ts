@@ -148,6 +148,15 @@ test('portfolio: three projects, and the deck is spread out by the time it can b
     .toBe(true);
 });
 
+test('header leaves its night colours after an immediate jump down the page', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  for (let i = 0; i < 4; i++) {
+    await page.goto('uk/');
+    await page.evaluate(() => document.querySelector('#work')!.scrollIntoView());
+    await expect(page.locator('header')).not.toHaveAttribute('data-theme', 'dark');
+  }
+});
+
 test('focus ring uses the colour of the surface it stands on', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari moves focus to links only with a setting');
   await page.emulateMedia({ colorScheme: 'light' });

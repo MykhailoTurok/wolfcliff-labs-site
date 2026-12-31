@@ -21,8 +21,9 @@ document.querySelectorAll('[data-reveal]').forEach((el) => reveal.observe(el));
 const header = document.querySelector<HTMLElement>('[data-header]');
 const night = document.querySelector('[data-night]');
 if (header && night) {
-  new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting) header.dataset['theme'] = 'dark';
+  new IntersectionObserver((entries) => {
+    // After a fast jump several changes arrive together: only the last one is true now.
+    if (entries.at(-1)?.isIntersecting) header.dataset['theme'] = 'dark';
     else delete header.dataset['theme'];
   }).observe(night);
 }
