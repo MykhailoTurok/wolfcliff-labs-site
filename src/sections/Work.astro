@@ -58,7 +58,7 @@ const t = dictionary.work;
   .deck .card { display: flex; flex-direction: column; padding: 0; }
   .deck .card::after { display: none; }
   /* The screens stand on a stage and look out of it; under a pointer they come forward. */
-  .art { position: relative; display: flex; justify-content: center; height: 16rem; overflow: clip; background: var(--stage); }
+  .art { position: relative; display: flex; align-items: flex-start; justify-content: center; height: 16rem; overflow: clip; background: var(--stage); }
   .art img { flex: none; height: auto; }
   .phone img { width: 9.5rem; margin-top: var(--space-32); border: 0.25rem solid var(--bezel); border-radius: 1.4rem; }
   .phone img:nth-child(1) { z-index: 1; order: 2; }

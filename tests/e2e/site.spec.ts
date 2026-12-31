@@ -180,6 +180,27 @@ test('a card opens its project in a window with its own address, and every way o
   }
 });
 
+test('screens of the projects keep their proportions', async ({ page }) => {
+  for (const path of ['uk/', 'uk/projects/medbase/', 'projects/criptohelper/']) {
+    await page.goto(path);
+    const squashed = await page.evaluate(async () => {
+      const pictures = [...document.querySelectorAll<HTMLImageElement>('.art img, .project-shots img')];
+      // Pictures below the screen load later: ask for them now and wait.
+      await Promise.all(pictures.map((el) => {
+        el.loading = 'eager';
+        return el.decode();
+      }));
+      return pictures.filter((el) => {
+        const { borderLeftWidth } = getComputedStyle(el);
+        const border = 2 * parseFloat(borderLeftWidth);
+        const shown = (el.offsetWidth - border) / (el.offsetHeight - border);
+        return Math.abs(shown / (el.naturalWidth / el.naturalHeight) - 1) > 0.02;
+      }).map((el) => `${el.src} ${el.offsetWidth}x${el.offsetHeight}`);
+    });
+    expect(squashed, path).toEqual([]);
+  }
+});
+
 test('the open project window is accessible', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('uk/#work');
