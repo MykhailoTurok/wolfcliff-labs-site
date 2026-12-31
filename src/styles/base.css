@@ -15,6 +15,13 @@ html {
 @media (min-width: 600px) { :root { --gutter: var(--space-24); } }
 @media (min-width: 64em) { :root { --section: calc(var(--space-64) * 2); } }
 
+/* Large monitors: text, icons, spacing and the page width grow together, so the page does not shrink into the middle. */
+@media (min-width: 1720px) and (min-height: 850px) {
+  :root { font-size: 112.5%; --content-max: 75rem; --space-4: 0.25rem; --space-8: 0.5rem; --space-12: 0.75rem; --space-16: 1.0rem; --space-24: 1.5rem; --space-32: 2.0rem; --space-48: 3.0rem; --space-64: 4.0rem; }
+}
+@media (min-width: 2200px) and (min-height: 1100px) { :root { font-size: 137.5%; } }
+@media (min-width: 3000px) and (min-height: 1500px) { :root { font-size: 175%; } }
+
 body {
   margin: 0;
   background: var(--background);

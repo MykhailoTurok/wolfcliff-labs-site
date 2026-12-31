@@ -123,6 +123,9 @@ const stars = Array.from({ length: 46 }, (_, i) => ({
   .frame .far [data-theme='dark'] { --mountain-7: var(--mountain-3); --snow-shade: var(--mountain-4); }
   .frame .mid [data-theme='dark'] { --mountain-7: var(--brand-ice); --snow-shade: var(--mountain-5); }
   .frame [data-theme='light'] { --snow-shade: var(--mountain-2); }
+  /* By day the closest peaks are pale too: only their tips still show above the snow. */
+  .frame .mid [data-theme='light'] { --mountain-4: var(--mountain-3); --mountain-3: var(--mountain-2); }
+  .frame .near [data-theme='light'] { --mountain-5: var(--mountain-2); --mountain-6: var(--mountain-3); }
   .daylight { opacity: 0; display: var(--show-light); }
   .glow { opacity: 0.08; }
   .far { --travel: calc(var(--near-travel) * 0.18); }

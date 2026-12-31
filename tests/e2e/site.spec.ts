@@ -103,7 +103,7 @@ test('works on its own domain without a base path', async ({ page }) => {
 });
 
 test('mountains and the sun stay below the hero text', async ({ page }) => {
-  const sizes = [[320, 568], [360, 560], [360, 640], [375, 553], [390, 664], [375, 812], [667, 375], [812, 375], [768, 1024], [1024, 700], [1440, 900], [1920, 1080]] as const;
+  const sizes = [[320, 568], [360, 560], [360, 640], [375, 553], [390, 664], [375, 812], [667, 375], [812, 375], [768, 1024], [1024, 700], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]] as const;
   for (const path of ['', 'uk/']) {
     await page.goto(path);
     for (const [width, height] of sizes) {
@@ -303,14 +303,41 @@ test.describe('without JavaScript', () => {
 
 for (const path of ['', 'uk/', 'uk/privacy/', 'uk/projects/medbase/', 'projects/criptohelper/']) {
   test(`fits the width from 320 px: /${path}`, async ({ page }) => {
-    for (const width of [320, 375, 768, 1024, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 800 });
+    for (const width of [320, 375, 768, 1024, 1440, 1920, 2560]) {
+      await page.setViewportSize({ width, height: width > 1440 ? 1200 : 800 });
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${path} at ${width}`).toBeLessThanOrEqual(0);
     }
   });
 }
+
+test('the page grows with a large monitor instead of staying in the middle', async ({ page }) => {
+  const share = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('uk/');
+    return page.evaluate(() => ({
+      width: document.querySelector('.work .wrap')!.getBoundingClientRect().width / innerWidth,
+      text: parseFloat(getComputedStyle(document.body).fontSize),
+    }));
+  };
+  const laptop = await share(1440, 900);
+  const monitor = await share(2560, 1300);
+  expect(laptop.text).toBe(18);
+  expect(monitor.text).toBeGreaterThan(24);
+  expect(monitor.width).toBeGreaterThan(0.6);
+});
+
+test('all the screens of a project are in sight from a tablet up', async ({ page }) => {
+  for (const [width, height] of [[768, 1024], [1024, 768], [1440, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('uk/#work');
+    await page.getByRole('link', { name: 'MedBase' }).click();
+    const shots = page.locator('[data-project-dialog] .project-shots');
+    await expect(shots).toBeVisible();
+    expect(await shots.evaluate((el) => el.scrollWidth - el.clientWidth), `at ${width}`).toBeLessThanOrEqual(0);
+  }
+});
 
 test('nothing is cut off with text at 200%', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
