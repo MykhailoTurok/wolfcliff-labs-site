@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mykhailoturok.github.io/wolfcliff-labs-site/sitemap.xml
