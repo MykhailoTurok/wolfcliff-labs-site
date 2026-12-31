@@ -108,11 +108,11 @@ const links = [
   [data-open] .burger span:first-child { transform: translateY(0.3125rem) rotate(45deg); }
   [data-open] .burger span:last-child { transform: translateY(-0.3125rem) rotate(-45deg); }
 
-  @media (max-width: 1023.98px) {
+  @media (max-width: 63.99em) {
     :global(.js) .bar { flex-wrap: nowrap; }
     :global(.js) .burger { display: grid; }
     /* Without a script the menu simply stands under the logo and does not follow the page. */
-    :global(html:not(.js)) .header { position: static; }
+    :global(html:not(.js)) .header { position: relative; }
     :global(.js) .menu {
       position: absolute;
       inset: 100% 0 auto;
@@ -137,7 +137,7 @@ const links = [
   }
   @keyframes item { from { opacity: 0; transform: translateY(-16px); } }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .bar { flex-wrap: nowrap; }
     .menu { order: 0; width: auto; padding: 0; display: flex; align-items: center; gap: var(--space-8); }
     .menu ul { display: flex; }

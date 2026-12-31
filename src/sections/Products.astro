@@ -5,11 +5,11 @@ interface Props { locale: Locale }
 const t = getDictionary(Astro.props.locale).products;
 ---
 
-<section class="section products" aria-labelledby="products-title">
+<section class="section products" id="apps" aria-labelledby="products-title">
   <div class="wrap">
     <h2 id="products-title" data-reveal>{t.title}</h2>
     <div class="grid">
-      <article class="card medbase" id="apps" data-reveal style="--i:1">
+      <article class="card medbase" data-reveal style="--i:1">
         <div class="head"><h3>MedBase</h3><p class="status">{t.status}</p></div>
         <p class="line">{t.line}</p>
         <p>{t.text}</p>
@@ -37,8 +37,10 @@ const t = getDictionary(Astro.props.locale).products;
   .status { padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); background: var(--medbase); color: var(--medbase-on); font: var(--type-caption); font-weight: 600; }
   .line { font: var(--type-card-title); }
   .note { padding-top: var(--space-12); border-top: 1px solid var(--border); }
+  /* Both cards stand in one row there, so the heading above them has to stay in view. */
+  @media (min-width: 64em) { .guides { scroll-margin-top: 8rem; } }
   .icon { width: 2rem; height: 2rem; color: var(--primary); }
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .grid { grid-template-columns: 7fr 5fr; margin-top: var(--space-48); }
     .card { padding: var(--space-48); }
     .medbase { padding-left: calc(var(--space-48) + var(--space-8)); }

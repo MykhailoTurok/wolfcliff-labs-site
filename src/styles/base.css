@@ -11,10 +11,9 @@ html {
   --section: calc(var(--space-64) + var(--space-16));
   --appear: cubic-bezier(0.2, 0, 0, 1);
   --leave: cubic-bezier(0.4, 0, 1, 1);
-  --focus: var(--primary);
 }
 @media (min-width: 600px) { :root { --gutter: var(--space-24); } }
-@media (min-width: 1024px) { :root { --section: calc(var(--space-64) * 2); } }
+@media (min-width: 64em) { :root { --section: calc(var(--space-64) * 2); } }
 
 body {
   margin: 0;
@@ -32,7 +31,7 @@ h3 { font: var(--type-card-title); }
 p { max-width: 68ch; }
 a { color: var(--primary); text-underline-offset: 3px; }
 svg, img { display: block; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--space-4); }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: var(--space-4); }
 
 .wrap {
   width: 100%;
@@ -152,4 +151,9 @@ svg, img { display: block; }
   font-family: 'Manrope Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT');
   size-adjust: 103%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 107%;
 }

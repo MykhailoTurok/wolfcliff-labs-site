@@ -14,9 +14,9 @@ const motion: Record<(typeof MARK_ROLES)[number], string> = {
   'snow-left': '--kf:gather;--dx:-74px;--from:.12;--to:.62',
   'peak-right': '--kf:gather;--dx:74px;--from:.12;--to:.62',
   'snow-right': '--kf:gather;--dx:74px;--from:.12;--to:.62',
-  'muzzle-left': '--kf:rise-in;--dx:-46px;--dy:90px;--from:.42;--to:.7',
-  'muzzle-right': '--kf:rise-in;--dx:46px;--dy:90px;--from:.42;--to:.7',
-  nose: '--kf:rise-in;--dx:0px;--dy:40px;--from:.6;--to:.76',
+  'muzzle-left': '--kf:rise-in;--dx:0px;--dy:14px;--from:.6;--to:.72',
+  'muzzle-right': '--kf:rise-in;--dx:0px;--dy:14px;--from:.6;--to:.72',
+  nose: '--kf:rise-in;--dx:0px;--dy:14px;--from:.66;--to:.76',
   'eye-left': '--kf:wake;--from:.74;--to:.84',
   'eye-right': '--kf:wake;--from:.74;--to:.84',
 };
@@ -26,8 +26,8 @@ const marks = [
 ];
 // Slopes that make the two ears look like mountains until they meet.
 const slopes = [
-  { side: 'left', dx: '-74px', facets: peak({ x: 64, y: 20, left: 136, right: 276, base: 330, snow: 0.01 }) },
-  { side: 'right', dx: '74px', facets: peak({ x: 176, y: 20, left: 276, right: 136, base: 330, snow: 0.01 }) },
+  { side: 'left', dx: '-74px', facets: peak({ x: 64, y: 20, left: 408, right: 828, base: 950, snow: 0.01 }) },
+  { side: 'right', dx: '74px', facets: peak({ x: 176, y: 20, left: 828, right: 408, base: 950, snow: 0.01 }) },
 ];
 // The same two tones the mark has in each theme, so that an ear blends into its mountain.
 const slopeFill = {
@@ -120,7 +120,15 @@ const [ox, oy] = MARK_ORIGIN;
     .parts { grid-template-columns: repeat(3, 1fr); gap: var(--space-24); }
     .values { grid-template-columns: repeat(2, 1fr); }
   }
-  @media (min-width: 1024px) { .values { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 64em) { .values { grid-template-columns: repeat(4, 1fr); } }
+
+  /* A phone on its side: the words stand next to the wolf. */
+  @media (min-width: 600px) and (max-height: 30rem) {
+    .stage { flex-direction: row; align-items: center; min-height: 20rem; }
+    .intro { position: relative; z-index: 1; flex: 0 0 38%; }
+    .summit circle { cx: 262px; }
+    .summit { flex: 1; height: 100%; margin-block: 0; }
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     :global([data-timeline]) .scene { height: 240svh; }

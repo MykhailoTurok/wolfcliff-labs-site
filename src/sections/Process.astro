@@ -10,7 +10,7 @@ const shares = campShares(TRAIL, CAMPS);
 // The path is drawn over this part of the scene, the rest is a pause at the top.
 const WALK = 0.88;
 const reached = shares.map((share) => share * WALK);
-const windows = reached.map((from, i) => ({ from: i === 0 ? 0 : from - 0.03, to: (reached[i + 1] ?? 1.06) - 0.03 }));
+const windows = reached.map((from, i) => ({ from: i === 0 ? 0 : from - 0.04, to: reached[i + 1] ?? 1.06 }));
 const back = [{ x: 120, y: 250, left: 220, right: 230, base: 640 }, { x: 540, y: 190, left: 230, right: 200, base: 640 }];
 const main = { x: 322, y: 60, left: 330, right: 330, base: 640, snow: 0.3 };
 const fill = (a: number, b: number) => ({ lit: `var(--mountain-${a})`, shade: `var(--mountain-${b})`, snowLit: 'var(--mountain-7)', snowShade: 'var(--mountain-2)' });
@@ -74,7 +74,7 @@ const fill = (a: number, b: number) => ({ lit: `var(--mountain-${a})`, shade: `v
   .lit { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--primary); color: var(--on-primary); opacity: 0; }
   li p { align-self: center; }
   strong { font-weight: 600; }
-  .climb { width: 100%; max-width: 40rem; height: auto; margin-inline: auto; order: -1; }
+  .climb { width: 100%; max-width: 40rem; height: auto; margin-inline: auto; }
   polyline { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
   .path-base { stroke: var(--brand-snow); stroke-dasharray: 2 12; opacity: 0.7; stroke-width: 3; }
   .path { stroke: var(--brand-snow); stroke-dasharray: 1; }
@@ -82,12 +82,26 @@ const fill = (a: number, b: number) => ({ lit: `var(--mountain-${a})`, shade: `v
   .tent-shade { fill: var(--brand-ice); }
   .climb text { fill: var(--brand-night); text-anchor: middle; font: 800 1.25rem var(--font-heading); }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 64em) {
     .grid { grid-template-columns: 1fr 1fr; gap: var(--space-64); }
-    .climb { order: 0; max-height: calc(100svh - var(--header-height) - var(--space-64)); }
+    .climb { max-height: calc(100svh - var(--header-height) - var(--space-64)); }
+  }
+  /* One column: the picture stays under the header while the steps pass below it, one at a time. */
+  @media (max-width: 63.99em) {
+    .text { display: contents; }
+    .text > .muted { margin-top: calc(-1 * var(--space-24)); }
+    .climb { order: 1; }
+    ol { order: 2; margin-top: 0; }
+  }
+  @media (max-width: 63.99em) and (min-height: 30.01rem) and (prefers-reduced-motion: no-preference) {
+    :global([data-timeline]) .climb {
+      position: sticky; z-index: 1; top: var(--header-height); max-width: none; height: calc(42svh + var(--space-16));
+      padding-block: var(--space-12); background: var(--background);
+    }
+    :global([data-timeline]) ol { gap: max(var(--space-8), 22svh - 5.5rem); }
   }
   /* The scene is held only where the whole list fits on the screen. */
-  @media (min-width: 1024px) and (min-height: 45rem) and (prefers-reduced-motion: no-preference) {
+  @media (min-width: 64em) and (min-height: 38rem) and (prefers-reduced-motion: no-preference) {
     :global([data-timeline]) .process { height: 300svh; }
     :global([data-timeline]) .stage {
       position: sticky; top: 0; display: grid; align-items: center; height: 100svh;

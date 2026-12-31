@@ -18,7 +18,7 @@ npm run lint && npm run types && npm test
 npm run build && npm run build:root && npm run check:release && npm run test:e2e
 ```
 
-Перед першим запуском `test:e2e`: `npx playwright install chromium firefox webkit`. Ті самі перевірки GitHub запускає перед кожним викладанням; якщо хоч одна не пройшла, сайт не оновлюється.
+Перед першим запуском `test:e2e`: `npx playwright install chromium firefox webkit`. Скрипт викладання запускає ті самі перевірки; якщо хоч одна не пройшла, сайт не оновлюється. На GitHub їх можна запустити вручну: Actions → «Site checks».
 
 ## Де що змінити
 
@@ -30,14 +30,29 @@ npm run build && npm run build:root && npm run check:release && npm run test:e2e
 | Анімації прокрутки | `src/styles/scrub.css`, `--kf/--from/--to` у розділах |
 | Кольори й шрифти | створює `npm run sync` з папки бренду; `src/styles/tokens.css` руками не міняти |
 
+## Викладання
+
+Гілка `main` містить код, гілка `gh-pages` готові сторінки, які показує GitHub Pages. Обидві оновлює `scripts/publish-site.sh` основного проєкту.
+
 ## Перехід на власний домен
 
-1. У налаштуваннях GitHub Pages вказати домен і налаштувати DNS.
-2. Додати змінні репозиторію (Settings → Secrets and variables → Actions → Variables): `SITE_URL=https://wolfclifflabs.com`, `BASE_PATH=/`.
-3. Коли поштова скринька запрацює, додати `PUBLIC_CONTACT_ACTIVE=true`: з'являться кнопки «Написати» і «Скопіювати», зникне примітка.
-4. Запустити workflow «Site» ще раз.
+1. Налаштувати DNS і вказати домен у налаштуваннях GitHub Pages.
+2. Викласти сайт із `DOMAIN=wolfclifflabs.com`: зміняться всі адреси на сторінках.
+3. Коли поштова скринька запрацює, додати `PUBLIC_CONTACT_ACTIVE=true`: з'являться кнопки «Написати» і «Скопіювати адресу», зникне примітка.
 
 Без власного домену файл `robots.txt` пошуковики не читають, бо він лежить не в корені адреси.
+
+## Виміряні показники
+
+31 грудня 2026, локальна збірка, headless Chrome на Mac. На справжніх телефонах не міряли.
+
+| Показник | Результат | Межа |
+| --- | --- | --- |
+| Lighthouse 13.9.1, мобільний профіль: швидкість / доступність / практики / SEO | 100 / 100 / 100 / 100 | 90 / 95 / 95 / 95 |
+| LCP | 0,8 с | 2,5 с |
+| CLS | 0 | 0,05 |
+| Перше завантаження | 95 КБ | 250 КБ |
+| Кадри до 20 мс під час прокрутки, процесор уповільнено в 4 рази | 100% | 95% |
 
 ## Права
 

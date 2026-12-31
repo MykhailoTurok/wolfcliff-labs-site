@@ -102,6 +102,44 @@ test('works on its own domain without a base path', async ({ page }) => {
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/[^/]+\/brand\//);
 });
 
+test('mountains and the sun stay below the hero text', async ({ page }) => {
+  const sizes = [[320, 568], [360, 560], [360, 640], [375, 553], [390, 664], [375, 812], [667, 375], [812, 375], [768, 1024], [1024, 700], [1440, 900], [1920, 1080]] as const;
+  for (const path of ['', 'uk/']) {
+    await page.goto(path);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      const overlap = () =>
+        page.evaluate(() => {
+          const shapes = [...document.querySelectorAll('.hero .frame [data-theme="dark"] polygon, .hero .frame circle:last-of-type')].map((el) => el.getBoundingClientRect());
+          return [...document.querySelectorAll('.hero h1 .line > span, .hero .copy p, .hero .copy a')].some((el) => {
+            const box = el.getBoundingClientRect();
+            return shapes.some((s) => s.top < box.bottom && s.left < box.right && s.right > box.left);
+          });
+        });
+      await expect.poll(overlap, { message: `${path} at ${width}x${height}` }).toBe(false);
+    }
+  }
+});
+
+test('a jump to the products shows their heading', async ({ page }) => {
+  for (const id of ['apps', 'guides']) {
+    await page.goto(`uk/#${id}`);
+    if (id === 'guides' && isPhone(page)) continue; // One column there: the card has its own heading.
+    const gap = () => page.evaluate(() => document.querySelector('#products-title')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom);
+    await expect.poll(gap, { message: id }).toBeGreaterThanOrEqual(0);
+  }
+});
+
+test('focus ring uses the colour of the surface it stands on', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari moves focus to links only with a setting');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('uk/');
+  const link = page.locator('.hero .actions a').first();
+  await page.keyboard.press('Tab');
+  await link.focus();
+  await expect(link).toHaveCSS('outline-color', 'rgb(140, 198, 230)');
+});
+
 for (const engine of ['native', 'script'] as const) {
   test(`scene follows the scroll (${engine})`, async ({ page }) => {
     if (engine === 'script') await withoutTimelines(page);

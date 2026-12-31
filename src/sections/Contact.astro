@@ -37,6 +37,7 @@ const { email, active } = config.contact;
     border: 1px solid var(--border);
   }
   .address { font: var(--type-subtitle); overflow-wrap: anywhere; user-select: all; }
+  @media (max-width: 359.98px) { .address { font-size: 1.125rem; } }
   .not-active { width: fit-content; padding: var(--space-12) var(--space-16); border: 1px solid var(--control-outline); border-radius: var(--radius-small); }
   .actions { margin-top: var(--space-8); }
   :global(html:not(.js)) .copy { display: none; }
@@ -46,6 +47,6 @@ const { email, active } = config.contact;
   @media (prefers-reduced-motion: no-preference) {
     .copy:global(.is-done) .sunrise i { animation: sunrise 600ms var(--appear); }
   }
-  @media (min-width: 1024px) { .panel { padding: var(--space-64); } }
+  @media (min-width: 64em) { .panel { padding: var(--space-64); } }
   @keyframes sunrise { from { transform: translateY(24px); } }
 </style>

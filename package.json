@@ -31,6 +31,6 @@
     "types": "astro check",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check:release": "node scripts/check-release.mjs dist && BASE_PATH=/ node scripts/check-release.mjs dist-root"
+    "check:release": "node scripts/check-release.mjs dist && SITE_URL=https://wolfclifflabs.com BASE_PATH=/ node scripts/check-release.mjs dist-root"
   }
 }

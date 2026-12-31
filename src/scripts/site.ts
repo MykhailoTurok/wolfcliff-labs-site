@@ -27,6 +27,19 @@ if (header && night) {
   }).observe(night);
 }
 
+/* ---------- mountains stay below the text, however large it is ---------- */
+const hero = document.querySelector<HTMLElement>('.hero');
+const lastAction = hero?.querySelector<HTMLElement>('.actions');
+if (hero && lastAction) {
+  const clear = (): void => {
+    hero.style.removeProperty('--copy');
+    const end = lastAction.getBoundingClientRect().bottom - hero.getBoundingClientRect().top + 16;
+    const expected = parseFloat(getComputedStyle(hero).getPropertyValue('--copy')) * parseFloat(getComputedStyle(root).fontSize);
+    if (end > expected) hero.style.setProperty('--copy', `${Math.ceil(end)}px`);
+  };
+  new ResizeObserver(clear).observe(lastAction.parentElement!);
+}
+
 /* ---------- theme ---------- */
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
@@ -76,10 +89,13 @@ if (menuButton && menu && header) {
       menuButton.focus();
     }
   });
+  document.addEventListener('pointerdown', (event) => {
+    if (!header.contains(event.target as Node)) setOpen(false);
+  });
   header.addEventListener('focusout', (event) => {
     if (event.relatedTarget && !header.contains(event.relatedTarget as Node)) setOpen(false);
   });
-  matchMedia('(min-width: 1024px)').addEventListener('change', () => setOpen(false));
+  matchMedia('(min-width: 64em)').addEventListener('change', () => setOpen(false));
 }
 
 /* ---------- copy the address ---------- */

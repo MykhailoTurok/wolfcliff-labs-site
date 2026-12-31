@@ -51,9 +51,16 @@ export async function findBrokenLinks(html, dir, base) {
   return broken;
 }
 
+/** Canonical addresses must lead to the place the build is made for. */
+export function findWrongCanonical(html, site, base) {
+  const url = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+  return url && !url.startsWith(new URL(base, site).href) ? url : undefined;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const dir = process.argv[2] ?? 'dist';
   const base = process.env.BASE_PATH ?? '/wolfcliff-labs-site/';
+  const site = process.env.SITE_URL ?? 'https://mykhailoturok.github.io';
   const email = /email: '([^']+)'/.exec(await readFile('src/config.ts', 'utf8'))?.[1];
   let failed = !email;
   if (!email) console.error('src/config.ts: no contact address');
@@ -62,6 +69,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     const html = await readFile(path.join(dir, page), 'utf8');
     const problems = findProblems(html, email);
     for (const link of await findBrokenLinks(html, dir, base)) problems.push(`a broken link: ${link}`);
+    const wrong = findWrongCanonical(html, site, base);
+    if (wrong) problems.push(`canonical address of another place: ${wrong}`);
     for (const problem of problems) console.error(`${page}: ${problem}`);
     failed ||= problems.length > 0;
   }
