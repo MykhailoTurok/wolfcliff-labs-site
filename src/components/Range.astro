@@ -1,0 +1,23 @@
+---
+/** One depth of mountains as a separate drawing, so that the browser can move it as a layer. */
+import { peak, range, toPoints, VIEW, type Depth, type Face } from '../scene/peaks';
+interface Props {
+  depth: Depth;
+  /** Only the sunlit faces, in the colour of the sun. */
+  glow?: boolean;
+}
+const { depth, glow = false } = Astro.props;
+const [lit, shade] = { far: [1, 2], mid: [3, 4], near: [5, 6] }[depth] as [number, number];
+const fill: Record<Face, string> = {
+  lit: `var(--mountain-${lit})`,
+  shade: `var(--mountain-${shade})`,
+  snowLit: 'var(--mountain-7)',
+  snowShade: 'var(--snow-shade)',
+};
+---
+
+<svg viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true">
+  {range[depth].map((spec) => peak(spec)
+    .filter((f) => !glow || f.face === 'lit' || f.face === 'snowLit')
+    .map((f) => <polygon points={toPoints(f.points)} style={`fill:${glow ? 'var(--accent)' : fill[f.face]}`} opacity={glow && f.face === 'lit' ? 0.45 : undefined} />))}
+</svg>

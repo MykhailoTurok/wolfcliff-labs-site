@@ -1,0 +1,155 @@
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--background);
+  scroll-padding-top: calc(var(--header-height) + var(--space-24));
+}
+:root {
+  --header-height: 4.5rem;
+  --gutter: var(--space-16);
+  --section: calc(var(--space-64) + var(--space-16));
+  --appear: cubic-bezier(0.2, 0, 0, 1);
+  --leave: cubic-bezier(0.4, 0, 1, 1);
+  --focus: var(--primary);
+}
+@media (min-width: 600px) { :root { --gutter: var(--space-24); } }
+@media (min-width: 1024px) { :root { --section: calc(var(--space-64) * 2); } }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: var(--type-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { text-wrap: balance; }
+h2 { font: var(--type-title); }
+h3 { font: var(--type-card-title); }
+p { max-width: 68ch; }
+a { color: var(--primary); text-underline-offset: 3px; }
+svg, img { display: block; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--space-4); }
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section { padding-block: var(--section); }
+.muted { color: var(--text-muted); }
+.on-light { display: var(--show-light); }
+.on-dark { display: var(--show-dark); }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  z-index: 20;
+  top: var(--space-8);
+  left: var(--space-8);
+  padding: var(--space-12) var(--space-24);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--primary);
+  font: var(--type-button);
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 3.25rem;
+  padding: var(--space-12) var(--space-24);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-small);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: var(--type-button);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:focus-visible { border-radius: var(--radius-small); }
+.button--outline { background: transparent; border-color: var(--control-outline); color: var(--primary); }
+.button:hover, .button:focus-visible { background: var(--pressed); border-color: var(--pressed); }
+.button--outline:hover, .button--outline:focus-visible { background: var(--tint); border-color: var(--primary); }
+.button .arrow { width: 1.25rem; height: 1.25rem; flex: none; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+
+/* ---------- cards ---------- */
+.card {
+  position: relative;
+  overflow: clip;
+  padding: var(--space-24);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-medium);
+  background: var(--surface);
+}
+/* A facet of the mountain in the corner: it catches the light together with the border. */
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--space-64);
+  height: var(--space-48);
+  background: var(--mountain-3);
+  clip-path: polygon(38% 0, 100% 0, 100% 100%, 72% 46%);
+  opacity: 0.45;
+}
+.card:hover, .card:focus-within { border-color: var(--primary); }
+.card:hover::after, .card:focus-within::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: background-color 200ms var(--appear), border-color 200ms var(--appear), transform 100ms var(--appear); }
+  .button .arrow { transition: transform 200ms var(--appear); }
+  .button:hover .arrow, .button:focus-visible .arrow { transform: translateX(4px); }
+  .button:active { transform: scale(0.97); }
+  .card, .card::after { transition: border-color 200ms var(--appear), opacity 200ms var(--appear); }
+}
+
+/* ---------- entrance of blocks: only when a script is there to finish it ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; transform: translateY(24px); }
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 200ms var(--appear), transform 200ms var(--appear);
+    transition-delay: calc(var(--i, 0) * 60ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 0; }
+  .js [data-reveal].is-in { opacity: 1; transition: opacity 150ms linear; }
+}
+@media print { .js [data-reveal] { opacity: 1; transform: none; } }
+
+/* ---------- moving between pages ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 150ms var(--leave) both page-out; }
+  ::view-transition-new(root) { animation: 300ms var(--appear) both page-in; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 103%;
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-*/
+.astro/
+.DS_Store
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+playwright-report/
+test-results/

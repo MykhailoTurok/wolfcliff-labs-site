@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { config } from '../config';
+import { formatDate, getDictionary } from '../i18n';
+import type { Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = getDictionary(locale).privacyPage;
+---
+
+<Base locale={locale} page="privacy" title={`${t.title} | Wolfcliff Labs`} description={t.description}>
+  <article class="wrap section">
+    <h1>{t.title}</h1>
+    {t.paragraphs.map((text) => <p>{text}</p>)}
+    <p><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" hreflang="en">{t.policy}</a></p>
+    <p class="muted">{t.updated}: <time datetime={config.privacyUpdated}>{formatDate(config.privacyUpdated, locale)}</time></p>
+  </article>
+</Base>
+
+<style>
+  article { display: grid; gap: var(--space-24); min-height: 70svh; align-content: start; }
+  h1 { font: var(--type-title); }
+</style>

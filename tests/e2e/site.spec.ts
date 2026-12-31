@@ -1,0 +1,201 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const ROOT = 'http://localhost:4392/';
+const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1024;
+const showAll = (page: Page) =>
+  page.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in')));
+const withoutTimelines = (page: Page) =>
+  page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS);
+    CSS.supports = ((...args: [string]) => (args[0].includes('timeline') ? false : supports(...args))) as typeof CSS.supports;
+  });
+const toSceneEnd = (page: Page, selector: string) =>
+  page.evaluate((s) => {
+    const box = document.querySelector(s)!.getBoundingClientRect();
+    scrollTo(0, scrollY + box.bottom - innerHeight);
+  }, selector);
+
+test('no errors, no foreign requests, no cookies', async ({ page, context, baseURL }) => {
+  const problems: string[] = [];
+  // Firefox logs this when its window is behind another one, as happens with parallel tests.
+  const hidden = 'Skipped ViewTransition due to document being hidden';
+  page.on('console', (m) => m.type() === 'error' && !m.text().includes(hidden) && problems.push(m.text()));
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('request', (r) => !r.url().startsWith(new URL(baseURL!).origin) && !r.url().startsWith('data:') && problems.push(r.url()));
+  for (const path of ['', 'uk/', 'privacy/', 'uk/privacy/']) await page.goto(path);
+  expect(problems).toEqual([]);
+  expect(await context.cookies()).toEqual([]);
+});
+
+test('switches the language and stays on the same page', async ({ page }) => {
+  await page.goto('privacy/');
+  await page.locator('header').getByRole('link', { name: 'Українська' }).click();
+  await expect(page).toHaveURL(/\/uk\/privacy\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+  await page.locator('header').getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/site\/privacy\/$/);
+});
+
+test('remembers the chosen theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('');
+  const toggle = isPhone(page) ? page.locator('footer [data-theme-toggle]') : page.locator('header [data-theme-toggle]');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('menu links lead to their sections', async ({ page }) => {
+  await page.goto('');
+  for (const id of ['apps', 'guides', 'clients', 'about', 'contact']) {
+    if (isPhone(page)) await page.locator('[data-menu-button]').click();
+    await page.locator(`header [data-menu] a[href$="#${id}"]`).click();
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
+
+test('phone menu opens, closes with Escape and gives the focus back', async ({ page }) => {
+  test.skip(!isPhone(page));
+  await page.goto('');
+  const button = page.locator('[data-menu-button]');
+  const link = page.locator('[data-menu] a').first();
+  await expect(link).toBeHidden();
+  await button.click();
+  await expect(link).toBeVisible();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await link.focus();
+  await page.keyboard.press('Escape');
+  await expect(link).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test('address: plain text while the mailbox is off, buttons when it is on', async ({ page, browserName, context }) => {
+  await page.goto('#contact');
+  await expect(page.locator('#contact')).toContainText('hello@wolfclifflabs.com');
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ROOT });
+  await page.goto(`${ROOT}uk/#contact`);
+  await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', /subject=%D0%86%D0%B4%D0%B5%D1%8F/);
+  if (browserName !== 'chromium') return;
+  await page.locator('[data-copy]').click();
+  await expect(page.locator('[data-copy]')).toContainText('Скопійовано');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('hello@wolfclifflabs.com');
+});
+
+test('unknown address shows the 404 page in both languages', async ({ page }) => {
+  const response = await page.goto('no-such-page/');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Тут стежка закінчується.');
+  await page.getByRole('link', { name: 'Go home' }).click();
+  await expect(page).toHaveURL(/\/wolfcliff-labs-site\/$/);
+});
+
+test('works on its own domain without a base path', async ({ page }) => {
+  await page.goto(ROOT);
+  await page.locator('header').getByRole('link', { name: 'Українська' }).click();
+  await expect(page).toHaveURL(`${ROOT}uk/`);
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /^https:\/\/[^/]+\/uk\/$/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/[^/]+\/brand\//);
+});
+
+for (const engine of ['native', 'script'] as const) {
+  test(`scene follows the scroll (${engine})`, async ({ page }) => {
+    if (engine === 'script') await withoutTimelines(page);
+    await page.goto('');
+    if (engine === 'script') await expect(page.locator('html')).toHaveAttribute('data-timeline', 'js');
+    const sun = page.locator('.hero circle').last();
+    const before = (await sun.boundingBox())!.y;
+    await toSceneEnd(page, '.hero');
+    await expect.poll(async () => (await sun.boundingBox())!.y).toBeLessThan(before - 80);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect.poll(async () => Math.abs((await sun.boundingBox())!.y - before)).toBeLessThan(2);
+  });
+
+  test(`mark at the top is the logo itself (${engine})`, async ({ page }) => {
+    if (engine === 'script') await withoutTimelines(page);
+    await page.goto('');
+    await toSceneEnd(page, '.about [data-scene]');
+    // At the end every facet is at its place in the file: no shift, fully visible.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          [...document.querySelectorAll('[data-mark="on-light"] polygon, [data-mark="on-dark"] polygon')].every((el) => {
+            const { transform, opacity } = getComputedStyle(el);
+            const m = new DOMMatrix(transform === 'none' ? undefined : transform);
+            return Math.abs(m.e) < 0.5 && Math.abs(m.f) < 0.5 && Number(opacity) > 0.99;
+          }),
+        ),
+      )
+      .toBe(true);
+  });
+}
+
+test('reduced motion: everything is in place and nothing follows the scroll', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('');
+  const heroHeight = await page.locator('.hero').evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+  expect(heroHeight).toBeLessThan(1.05);
+  expect(await page.evaluate(() => document.querySelectorAll('.scrub').length)).toBeGreaterThan(20);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.scrub')].filter((el) => getComputedStyle(el).animationName !== 'none').length)).toBe(0);
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('all the content and the menu are there', async ({ page }) => {
+    await page.goto('uk/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('header [data-menu] a').first()).toBeVisible();
+    for (const block of await page.locator('[data-reveal]').all()) await expect(block).toHaveCSS('opacity', '1');
+  });
+  test('the hero stays a night scene, so its light text can be read', async ({ page }) => {
+    await page.goto('uk/');
+    await expect(page.locator('.hero .day')).toHaveCSS('opacity', '0');
+  });
+});
+
+test('fits the width from 320 px and with text at 200%', async ({ page }) => {
+  for (const width of [320, 375, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['', 'uk/', 'uk/privacy/']) {
+      await page.goto(path);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('uk/');
+  await page.addStyleTag({ content: 'html{font-size:200%}' });
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('main h1, main h2, main h3, main p, main a')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.textContent?.trim()),
+  );
+  expect(cut).toEqual([]);
+});
+
+test('touch targets are at least 48 px high', async ({ page }) => {
+  await page.goto('uk/');
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('a, button')]
+      .filter((el) => el.offsetParent && !el.classList.contains('skip') && getComputedStyle(el).visibility === 'visible')
+      .filter((el) => el.getBoundingClientRect().height < 47.5)
+      .map((el) => el.textContent?.trim()),
+  );
+  expect(small).toEqual([]);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`accessibility, ${colorScheme} theme`, async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'the same engine-independent rules run in the other browsers');
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const path of ['', 'uk/', 'privacy/', 'uk/privacy/', 'no-such-page/']) {
+      await page.goto(path);
+      await showAll(page);
+      await page.waitForTimeout(250);
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+      expect(violations.map((v) => `${path}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+    }
+  });
+}

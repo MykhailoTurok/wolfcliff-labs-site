@@ -1,0 +1,23 @@
+/* The only colours outside the brand tokens: the sky of the scene and MedBase's own palette. */
+:root {
+  --sky-1: #0b2136;
+  --sky-2: #123250;
+  --sky-3: #1e4f78;
+  --day-1: #c5dce9;
+  --day-2: #e3f0f7;
+  --day-3: #f5f9fb;
+}
+:root, [data-theme="light"] {
+  --medbase: #145c52;
+  --medbase-on: #fbf8f3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --medbase: #6cc4b3;
+    --medbase-on: #151311;
+  }
+}
+[data-theme="dark"] {
+  --medbase: #6cc4b3;
+  --medbase-on: #151311;
+}

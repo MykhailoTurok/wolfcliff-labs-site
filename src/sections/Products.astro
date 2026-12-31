@@ -1,0 +1,46 @@
+---
+import { getDictionary } from '../i18n';
+import type { Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const t = getDictionary(Astro.props.locale).products;
+---
+
+<section class="section products" aria-labelledby="products-title">
+  <div class="wrap">
+    <h2 id="products-title" data-reveal>{t.title}</h2>
+    <div class="grid">
+      <article class="card medbase" id="apps" data-reveal style="--i:1">
+        <div class="head"><h3>MedBase</h3><p class="status">{t.status}</p></div>
+        <p class="line">{t.line}</p>
+        <p>{t.text}</p>
+        <p class="note">{t.disclaimer}</p>
+      </article>
+      <article class="card guides" id="guides" data-reveal style="--i:2">
+        <svg class="icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18,9 c-4,-3 -8,-3 -13,-3 V28 c5,0 9,0 13,3 c4,-3 8,-3 13,-3 V6 c-5,0 -9,0 -13,3 V31"></path></svg>
+        <h3>{t.guidesTitle}</h3>
+        <p class="muted">{t.guidesText}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .products { position: relative; background: var(--background); padding-top: var(--space-64); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); margin-top: var(--space-32); }
+  .card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-12); padding: var(--space-32) var(--space-24); }
+  .medbase { border-left-width: 0; padding-left: calc(var(--space-24) + var(--space-8)); }
+  .medbase::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--space-8); background: var(--medbase); }
+  .medbase:hover, .medbase:focus-within { border-color: var(--medbase); }
+  .medbase::after { background: var(--medbase); }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-16); padding-right: var(--space-64); }
+  .medbase h3 { font: var(--type-subtitle); }
+  .status { padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); background: var(--medbase); color: var(--medbase-on); font: var(--type-caption); font-weight: 600; }
+  .line { font: var(--type-card-title); }
+  .note { padding-top: var(--space-12); border-top: 1px solid var(--border); }
+  .icon { width: 2rem; height: 2rem; color: var(--primary); }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: 7fr 5fr; margin-top: var(--space-48); }
+    .card { padding: var(--space-48); }
+    .medbase { padding-left: calc(var(--space-48) + var(--space-8)); }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import Mark from './Mark.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { getDictionary } from '../i18n';
+import { pagePath, type Locale, type PageKey } from '../lib/paths';
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+}
+const { locale, page } = Astro.props;
+const t = getDictionary(locale);
+const other: Locale = locale === 'uk' ? 'en' : 'uk';
+---
+
+<footer class="footer" aria-label={t.common.footerLabel}>
+  <div class="wrap row">
+    <p class="owner"><span class="mark"><Mark /></span> © {new Date().getFullYear()} Wolfcliff Labs</p>
+    <a href={pagePath('privacy', locale)}>{t.common.privacy}</a>
+    <a href={pagePath(page, other)} lang={other} hreflang={other}>{t.common.otherLanguage}</a>
+    <ThemeToggle label={t.common.theme} />
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--border); background: var(--background); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-24); padding-block: var(--space-16); }
+  .owner { display: flex; align-items: center; gap: var(--space-12); margin-right: auto; min-height: 3rem; color: var(--text-muted); font: var(--type-caption); }
+  .mark { width: 2rem; }
+  a { display: flex; align-items: center; min-height: 3rem; font: var(--type-caption); }
+</style>

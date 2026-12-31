@@ -1,0 +1,38 @@
+/*
+ * Everything that follows the scroll goes through one class, .scrub.
+ *   --kf     name of the keyframes
+ *   --from   part of the scene (0 to 1) where it starts
+ *   --to     part of the scene where it ends
+ * The scene is the nearest [data-scene]. Its default range is "contain": from the moment it fills
+ * the screen until it starts to leave. data-scene="cover" counts from the first to the last visible pixel.
+ *
+ * The script in the page head picks the engine through data-timeline. Without support for scroll timelines, src/scripts/scrub.ts sets --p on the scene, and the same
+ * keyframes are shown at that point through a negative delay. Without scripts, or with reduced motion,
+ * nothing here applies and every element keeps its resting state, which is a finished picture.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    [data-scene] { view-timeline: --scene block; }
+    [data-timeline='css'] .scrub {
+      animation-name: var(--kf);
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --scene;
+      animation-range: contain calc(var(--from, 0) * 100%) contain calc(var(--to, 1) * 100%);
+    }
+    [data-timeline='css'] [data-scene='cover'] .scrub {
+      animation-range: cover calc(var(--from, 0) * 100%) cover calc(var(--to, 1) * 100%);
+    }
+  }
+  [data-timeline='js'] .scrub {
+    animation-name: var(--kf);
+    animation-duration: 1s;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-play-state: paused;
+    animation-timeline: auto;
+    animation-range: normal;
+    animation-delay: calc((var(--from, 0) - var(--p, 0)) / (var(--to, 1) - var(--from, 0)) * 1s);
+  }
+}

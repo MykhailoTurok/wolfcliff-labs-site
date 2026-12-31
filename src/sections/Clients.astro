@@ -1,0 +1,67 @@
+---
+import Arrow from '../components/Arrow.astro';
+import { getDictionary } from '../i18n';
+import { peak, toPoints, type Point } from '../scene/peaks';
+import type { Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const dictionary = getDictionary(Astro.props.locale);
+const t = dictionary.clients;
+
+const mountains = [
+  { x: 212, y: 150, left: 170, right: 190, base: 470, snow: 0.26 },
+  { x: 372, y: 60, left: 210, right: 200, base: 470, snow: 0.27 },
+].map((spec) => ({ spec, facets: peak(spec) }));
+const fills = { lit: 5, shade: 6, snowLit: 7, snowShade: 2 };
+// Three strokes of the sketch: the outline of each mountain and the ground.
+const strokes: Point[][] = [
+  ...mountains.map(({ spec: s }): Point[] => [[s.x - s.left, s.base], [s.x, s.y], [s.x + s.right, s.base]]),
+  [[10, 470], [600, 470]],
+];
+---
+
+<section class="section clients" id="clients" aria-labelledby="clients-title" data-scene="cover">
+  <div class="wrap grid">
+    <div class="text">
+      <h2 id="clients-title" data-reveal>{t.title}</h2>
+      <p data-reveal style="--i:1">{t.text}</p>
+      <ul>
+        {t.make.map((item, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 17 8 4l4 6 2-2 5 9Z"></path></svg>
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p class="muted" data-reveal>{t.price}</p>
+      <div class="actions" data-reveal><a class="button" href="#contact">{dictionary.common.idea}<Arrow /></a></div>
+    </div>
+    <svg class="sketch" viewBox="0 0 610 490" aria-hidden="true">
+      {mountains.map(({ facets }, m) => facets.map((f, i) => (
+        <polygon class="scrub" points={toPoints(f.points)}
+          style={`--kf:settle;--from:${(0.4 + m * 0.03 + i * 0.022).toFixed(3)};--to:${(0.5 + m * 0.03 + i * 0.022).toFixed(3)};fill:var(--mountain-${fills[f.face]})`} />
+      )))}
+      <g class="lines">
+        {strokes.map((points, i) => (
+          <polyline class="scrub" points={toPoints(points)} pathLength="1" style={`--kf:draw;--from:${(0.16 + i * 0.07).toFixed(2)};--to:${(0.34 + i * 0.07).toFixed(2)}`} />
+        ))}
+      </g>
+    </svg>
+  </div>
+</section>
+
+<style>
+  .clients { background: var(--tint); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-48); align-items: center; }
+  .text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
+  ul { display: grid; gap: var(--space-12); }
+  li { display: grid; grid-template-columns: 1.25rem 1fr; gap: var(--space-12); font: var(--type-card-title); }
+  li svg { width: 1.25rem; margin-top: 0.2rem; fill: var(--primary); }
+  .muted { color: var(--text); }
+  .sketch { width: 100%; max-width: 36rem; margin-inline: auto; overflow: visible; }
+  polygon { transform-box: fill-box; transform-origin: 50% 100%; }
+  .lines { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  polyline { stroke-dasharray: 1; }
+  @media (min-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes settle { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+</style>

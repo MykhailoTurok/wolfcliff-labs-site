@@ -1,0 +1,138 @@
+---
+import lightSvg from '../brand/mark-light.svg?raw';
+import darkSvg from '../brand/mark-dark.svg?raw';
+import { getDictionary } from '../i18n';
+import { MARK_ORIGIN, MARK_ROLES, MARK_SIZE, parseMark } from '../scene/mark';
+import { peak, toPoints } from '../scene/peaks';
+import type { Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const t = getDictionary(Astro.props.locale).about;
+
+// How every facet travels. The ears start as two separate summits, the rest is still in the clouds.
+const motion: Record<(typeof MARK_ROLES)[number], string> = {
+  'peak-left': '--kf:gather;--dx:-74px;--from:.12;--to:.62',
+  'snow-left': '--kf:gather;--dx:-74px;--from:.12;--to:.62',
+  'peak-right': '--kf:gather;--dx:74px;--from:.12;--to:.62',
+  'snow-right': '--kf:gather;--dx:74px;--from:.12;--to:.62',
+  'muzzle-left': '--kf:rise-in;--dx:-46px;--dy:90px;--from:.42;--to:.7',
+  'muzzle-right': '--kf:rise-in;--dx:46px;--dy:90px;--from:.42;--to:.7',
+  nose: '--kf:rise-in;--dx:0px;--dy:40px;--from:.6;--to:.76',
+  'eye-left': '--kf:wake;--from:.74;--to:.84',
+  'eye-right': '--kf:wake;--from:.74;--to:.84',
+};
+const marks = [
+  { theme: 'on-light', pieces: parseMark(lightSvg) },
+  { theme: 'on-dark', pieces: parseMark(darkSvg) },
+];
+// Slopes that make the two ears look like mountains until they meet.
+const slopes = [
+  { side: 'left', dx: '-74px', facets: peak({ x: 64, y: 20, left: 136, right: 276, base: 330, snow: 0.01 }) },
+  { side: 'right', dx: '74px', facets: peak({ x: 176, y: 20, left: 276, right: 136, base: 330, snow: 0.01 }) },
+];
+// The same two tones the mark has in each theme, so that an ear blends into its mountain.
+const slopeFill = {
+  'on-light': ['var(--mountain-5)', 'var(--mountain-6)'],
+  'on-dark': ['var(--brand-ice)', 'var(--mountain-5)'],
+} as const;
+const [ox, oy] = MARK_ORIGIN;
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="scene" data-scene>
+    <div class="stage">
+      <div class="wrap intro">
+        <h2 id="about-title">{t.title}</h2>
+        <p>{t.text}</p>
+      </div>
+      <svg class="summit" viewBox={`${ox - 180} ${oy - 20} ${MARK_SIZE.width + 360} 250`} aria-hidden="true">
+        <g class="scrub" style="--kf:summit-sun;--from:0;--to:.8"><circle cx="318" cy="62" r="26" style="fill:var(--accent)"></circle></g>
+        {(['on-light', 'on-dark'] as const).flatMap((theme) => slopes.map((s) => (
+          <g class={`scrub slope ${theme}`} style={`--kf:gather;--dx:${s.dx};--from:.12;--to:.62`}>
+            <g class="scrub" style="--kf:melt;--from:.4;--to:.62">
+              {s.facets.slice(0, 2).map((f) => <polygon points={toPoints(f.points)} style={`fill:${slopeFill[theme][f.face === 'lit' ? 0 : 1]}`} />)}
+            </g>
+          </g>
+        )))}
+        {marks.map(({ theme, pieces }) => (
+          <g class={theme} data-mark={theme}>
+            {pieces.map((piece, i) => (
+              <polygon class="scrub" points={piece.points} fill={piece.fill} stroke={piece.stroke} stroke-width={piece.stroke ? 1.2 : undefined} stroke-linejoin="round" style={motion[MARK_ROLES[i]!]} />
+            ))}
+          </g>
+        ))}
+      </svg>
+      <svg class="clouds back scrub" style="--kf:cloud-back;--from:.1;--to:.8" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,120 160,70 330,110 520,40 760,100 980,52 1180,112 1390,46 1600,104 1600,900 0,900"></polygon>
+      </svg>
+      <svg class="clouds front scrub" style="--kf:cloud-front;--from:.1;--to:.8" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,90 220,140 420,84 640,150 900,92 1130,146 1360,88 1600,140 1600,900 0,900"></polygon>
+        <polygon class="fold" points="220,140 420,84 640,150 470,230"></polygon>
+        <polygon class="fold" points="1130,146 1360,88 1600,140 1600,190 1330,216"></polygon>
+      </svg>
+    </div>
+  </div>
+  <div class="wrap facts">
+    <dl class="parts">
+      {t.parts.map((part, i) => (
+        <div data-reveal style={`--i:${i}`}><dt lang="en">{part.title}</dt><dd>{part.text}</dd></div>
+      ))}
+    </dl>
+    <h3 data-reveal>{t.valuesTitle}</h3>
+    <ul class="values">
+      {t.values.map((value, i) => (
+        <li class="card" data-reveal style={`--i:${i}`}><h4>{value.title}</h4><p class="muted">{value.text}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about { background: var(--background); }
+  .stage { position: relative; display: flex; flex-direction: column; overflow: clip; min-height: 36rem; padding-top: var(--section); background: linear-gradient(var(--tint), var(--background) 78%); }
+  .intro { text-align: center; }
+  .intro p { margin: var(--space-12) auto 0; }
+  .summit { width: 100%; height: auto; max-width: 72rem; flex: 1; min-height: 0; margin: var(--space-24) auto calc(var(--space-64) * 1.5); overflow: visible; }
+  .summit polygon { transform-box: view-box; transform-origin: 120px 120px; }
+  .slope { opacity: 0; }
+  .clouds { position: absolute; inset: auto 0 -48%; width: 100%; height: 72%; }
+  .clouds polygon { fill: var(--background); }
+  .clouds .fold { fill: var(--tint); }
+  .back { opacity: 0.6; bottom: -42%; }
+  .front { transform: translateY(36%); }
+  .back { transform: translateY(44%); }
+
+  @media (max-width: 599px) {
+    /* The wolf gets most of a narrow screen, and the clouds keep the shape they have on a wide one. */
+    .summit { width: 160%; margin-inline: -30%; }
+    .summit circle { cx: 262px; }
+    .clouds { width: 260%; left: -80%; }
+  }
+
+  .facts { padding-block: 0 var(--section); }
+  .parts { display: grid; gap: var(--space-32); }
+  dt { font: var(--type-subtitle); color: var(--primary); }
+  dd { margin-top: var(--space-8); }
+  .facts h3 { margin-top: var(--space-64); font: var(--type-subtitle); }
+  .values { display: grid; gap: var(--space-16); margin-top: var(--space-24); }
+  .values p { margin-top: var(--space-4); }
+  h4 { margin: 0; padding-right: var(--space-48); font: var(--type-card-title); }
+  @media (min-width: 600px) {
+    .parts { grid-template-columns: repeat(3, 1fr); gap: var(--space-24); }
+    .values { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1024px) { .values { grid-template-columns: repeat(4, 1fr); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-timeline]) .scene { height: 240svh; }
+    :global([data-timeline]) .stage { position: sticky; top: 0; height: 100svh; min-height: 0; padding-top: calc(var(--header-height) + var(--space-32)); }
+    :global([data-timeline]) .slope { opacity: 1; }
+  }
+
+  @keyframes gather { from { transform: translateX(var(--dx)); } to { transform: none; } }
+  @keyframes rise-in { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+  @keyframes wake { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes melt { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes summit-sun { from { transform: translate(-60px, 90px); } to { transform: none; } }
+  @keyframes cloud-back { from { transform: translateY(-26%); } to { transform: translateY(44%); } }
+  @keyframes cloud-front { from { transform: translateY(-22%); } to { transform: translateY(36%); } }
+</style>

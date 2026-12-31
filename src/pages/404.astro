@@ -1,0 +1,35 @@
+---
+import Range from '../components/Range.astro';
+import Base from '../layouts/Base.astro';
+import { getDictionary } from '../i18n';
+import { pagePath } from '../lib/paths';
+const texts = [
+  { locale: 'uk', title: 'Тут стежка закінчується.' },
+  { locale: 'en', title: 'The trail ends here.' },
+] as const;
+---
+
+<Base locale="en" page="home" title="404 | Wolfcliff Labs" description="The trail ends here." notFound>
+  <div class="lost">
+    <div class="wrap">
+      <h1>
+        {texts.map((t) => <span lang={t.locale}>{t.title}{' '}</span>)}
+      </h1>
+      <div class="actions">
+        {texts.map((t) => (
+          <a class="button" lang={t.locale} href={pagePath('home', t.locale)}>{getDictionary(t.locale).common.home}</a>
+        ))}
+      </div>
+    </div>
+    <div class="range" aria-hidden="true"><Range depth="far" /><Range depth="mid" /><Range depth="near" /></div>
+  </div>
+</Base>
+
+<style>
+  .lost { position: relative; min-height: calc(100svh - var(--header-height)); overflow: clip; padding-top: var(--space-48); }
+  h1 { font: var(--type-title); }
+  h1 span { display: block; }
+  .actions { margin-top: var(--space-24); }
+  .range { position: absolute; top: 42svh; left: 50%; width: max(100vw, 120svh); aspect-ratio: 1920 / 900; transform: translateX(-52%); --snow-shade: var(--mountain-2); }
+  .range :global(svg) { position: absolute; inset: 0; width: 100%; }
+</style>

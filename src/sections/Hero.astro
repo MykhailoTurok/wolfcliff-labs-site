@@ -1,0 +1,157 @@
+---
+import Arrow from '../components/Arrow.astro';
+import Range from '../components/Range.astro';
+import { config } from '../config';
+import { getDictionary, slogans } from '../i18n';
+import { VIEW } from '../scene/peaks';
+import type { Locale } from '../lib/paths';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const idea = { href: '#contact', label: t.common.idea };
+const products = { href: '#apps', label: t.common.products };
+const actions = config.primaryAction === 'idea' ? [idea, products] : [products, idea];
+const depths = ['far', 'mid', 'near'] as const;
+// A fixed scatter: the same stars on every build.
+const stars = Array.from({ length: 46 }, (_, i) => ({
+  x: (i * 379 + 61) % 1600,
+  y: (i * i * 53 + i * 97) % 520,
+  r: 1 + ((i * 7) % 5) * 0.32,
+}));
+---
+
+<section class="hero" data-scene>
+  <div class="night-zone" data-night></div>
+  <div class="stage" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="sky dawn scrub" style="--kf:dawn;--from:0;--to:.5"></div>
+    <svg class="stars scrub" style="--kf:fade;--from:.05;--to:.45" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMin slice">
+      {stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} />)}
+    </svg>
+    <div class="sky day scrub" style="--kf:show;--from:.52;--to:.72"></div>
+    <div class="frame">
+      {depths.map((depth) => (
+        <>
+          <div class={`layer scrub ${depth}`} style={`--kf:sink`}>
+            <div data-theme="dark"><Range depth={depth} /></div>
+            <div class="daylight scrub" style="--kf:show;--from:.5;--to:.74"><div data-theme="light"><Range depth={depth} /></div></div>
+            <div class={`glow scrub`} style={`--kf:glow;--peak:${{ far: 0.3, mid: 0.4, near: 0.5 }[depth]};--from:${{ far: 0.1, mid: 0.16, near: 0.22 }[depth]};--to:.8`}><Range depth={depth} glow /></div>
+          </div>
+          {depth === 'far' && (
+            <div class="layer scrub" style="--kf:sun-across">
+              <svg class="scrub" style="--kf:sun-up" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}>
+                <defs>
+                  <radialGradient id="halo"><stop offset=".3" stop-color="var(--accent)" stop-opacity=".38" /><stop offset="1" stop-color="var(--accent)" stop-opacity="0" /></radialGradient>
+                </defs>
+                <circle cx="1255" cy="350" r="230" fill="url(#halo)" />
+                <circle cx="1255" cy="350" r="82" style="fill:var(--accent)" />
+              </svg>
+            </div>
+          )}
+        </>
+      ))}
+    </div>
+    <svg class="ground scrub" style="--kf:ground;--from:.62;--to:1" viewBox="0 0 1600 260" preserveAspectRatio="none">
+      <polygon points="0,206 210,176 430,188 700,120 960,132 1230,58 1420,74 1600,20 1600,262 0,262" style="fill:var(--background)" />
+      <polygon points="430,188 700,120 960,132 820,214" style="fill:var(--tint)" />
+      <polygon points="1230,58 1420,74 1600,20 1600,96 1380,150" style="fill:var(--tint)" />
+    </svg>
+  </div>
+
+  <div class="wrap copy" data-theme="dark">
+    <h1 lang="en">
+      {slogans.main.map((line, i) => (
+        <><span class="line"><span class={i === 1 ? 'accent' : undefined} style={`--i:${i}`}>{line}</span></span>{' '}</>
+      ))}
+    </h1>
+    <p>{t.hero.lead}</p>
+    <div class="actions">
+      {actions.map((action, i) => (
+        <a class:list={['button', i === 1 && 'button--outline']} href={action.href}>{action.label}{i === 0 && <Arrow />}</a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    margin-top: calc(-1 * var(--header-height));
+    min-height: 100svh;
+    background: var(--sky-1);
+    --near-travel: 110px;
+    --sun-x: 3%;
+  }
+  .stage { position: absolute; inset: 0; height: 100svh; overflow: clip; }
+  .copy {
+    position: absolute;
+    inset: 0 0 auto;
+    padding-top: calc(var(--header-height) + clamp(1.5rem, 6svh, 4rem));
+    color: var(--text);
+  }
+  .copy p { max-width: 34ch; margin-block: var(--space-16) var(--space-24); }
+  h1 { font: var(--type-cover); }
+  .line { display: block; overflow: clip; overflow-clip-margin: 0.1em; }
+  .line > span { display: block; }
+  .accent { color: var(--primary); }
+
+  .sky { position: absolute; inset: 0; background: linear-gradient(var(--sky-1), var(--sky-2) 70%); }
+  .dawn { background: linear-gradient(var(--sky-1) 25%, var(--sky-2) 48%, var(--sky-3) 72%); opacity: 0.6; }
+  .day { background: linear-gradient(var(--day-1), var(--day-2) 45%, var(--day-3) 80%); opacity: 0; display: var(--show-light); }
+  .stars { position: absolute; inset: 0; width: 100%; height: 62svh; fill: var(--brand-snow); opacity: 0.55; }
+
+  /* The drawing is never narrower than the screen, nor shorter than its share of the height. */
+  .frame {
+    --w: max(100vw, 136svh);
+    position: absolute;
+    top: 45svh;
+    left: clamp(100% - var(--w), 50% - 0.62 * var(--w), 0px);
+    width: var(--w);
+    aspect-ratio: 1920 / 900;
+    --snow-shade: var(--mountain-3);
+  }
+  .layer, .layer div, .layer > svg, .layer :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .layer > svg { overflow: visible; }
+  .frame [data-theme='dark'] { --snow-shade: var(--mountain-5); }
+  .frame .far [data-theme='dark'] { --mountain-7: var(--mountain-3); --snow-shade: var(--mountain-4); }
+  .frame .mid [data-theme='dark'] { --mountain-7: var(--brand-ice); --snow-shade: var(--mountain-5); }
+  .frame [data-theme='light'] { --snow-shade: var(--mountain-2); }
+  .daylight { opacity: 0; display: var(--show-light); }
+  .glow { opacity: 0.08; }
+  .far { --travel: calc(var(--near-travel) * 0.18); }
+  .mid { --travel: calc(var(--near-travel) * 0.5); }
+  .near { --travel: var(--near-travel); }
+  .ground { position: absolute; inset: auto 0 -1px; width: 100%; height: 22svh; transform: translateY(62%); }
+
+  @media (min-width: 600px) { .hero { --near-travel: 220px; --sun-x: 11%; } .frame { top: 37svh; } .copy p { max-width: 44ch; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .line > span { animation: rise 500ms var(--appear) calc(var(--i) * 80ms) backwards; }
+    .layer { will-change: transform; }
+  }
+  /* A long scene needs something that turns the scroll into motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global([data-timeline]) .hero { height: 260svh; }
+    :global([data-timeline]) .stage { position: sticky; top: 0; }
+    :global([data-timeline]) .ground { transform: translateY(105%); }
+    .night-zone { position: absolute; top: 0; width: 1px; height: 97svh; }
+  }
+
+  @keyframes rise { from { transform: translateY(105%); } }
+  @keyframes sink { to { transform: translate3d(0, var(--travel), 0); } }
+  @keyframes dawn { from { opacity: 0.15; } to { opacity: 1; } }
+  @keyframes show { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade { from { opacity: 0.8; } to { opacity: 0; } }
+  @keyframes glow { 0% { opacity: 0; } 45% { opacity: var(--peak); } 100% { opacity: 0.1; } }
+  @keyframes sun-across { from { transform: translateX(-1%); } to { transform: translateX(var(--sun-x)); } }
+  @keyframes sun-up {
+    0% { transform: translateY(8%); }
+    30% { transform: translateY(-13%); }
+    60% { transform: translateY(-27%); }
+    100% { transform: translateY(-36%); }
+  }
+  @keyframes ground { from { transform: translateY(105%); } to { transform: none; } }
+</style>

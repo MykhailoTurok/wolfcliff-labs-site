@@ -1,0 +1,11 @@
+---
+import light from '../brand/mark-light.svg?raw';
+import dark from '../brand/mark-dark.svg?raw';
+---
+
+<span class="on-light" aria-hidden="true" set:html={light} />
+<span class="on-dark" aria-hidden="true" set:html={dark} />
+
+<style>
+  span :global(svg) { width: 100%; height: auto; }
+</style>

@@ -1,0 +1,51 @@
+---
+import Arrow from '../components/Arrow.astro';
+import { config } from '../config';
+import { getDictionary } from '../i18n';
+import type { Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const t = getDictionary(Astro.props.locale).contact;
+const { email, active } = config.contact;
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="panel" data-theme="dark" data-reveal>
+      <h2 id="contact-title">{t.title}</h2>
+      <p>{t.text}</p>
+      <p class="address" translate="no">{email}</p>
+      {active ? (
+        <div class="actions">
+          <a class="button" href={`mailto:${email}?subject=${encodeURIComponent(t.subject)}`}>{t.write}<Arrow /></a>
+          <button class="button button--outline copy" type="button" data-copy={email} data-done={t.copied}>
+            <span class="sunrise" aria-hidden="true"><i></i></span><span data-copy-label>{t.copy}</span>
+          </button>
+          <span class="visually-hidden" role="status" data-copy-status></span>
+        </div>
+      ) : (
+        <p class="not-active">{t.notActive}</p>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact { padding-top: 0; }
+  .panel {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); padding: var(--space-32) var(--space-24);
+    border-radius: var(--radius-large); background: var(--surface); color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .address { font: var(--type-subtitle); overflow-wrap: anywhere; user-select: all; }
+  .not-active { width: fit-content; padding: var(--space-12) var(--space-16); border: 1px solid var(--control-outline); border-radius: var(--radius-small); }
+  .actions { margin-top: var(--space-8); }
+  :global(html:not(.js)) .copy { display: none; }
+  .sunrise { position: relative; width: 1.5rem; height: 1.5rem; overflow: hidden; border-bottom: 2px solid currentColor; }
+  .sunrise i { position: absolute; inset: 4px 3px auto; height: 1.125rem; border-radius: var(--radius-full); background: var(--accent); transform: translateY(12px); }
+  .copy:global(.is-done) .sunrise i { transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .copy:global(.is-done) .sunrise i { animation: sunrise 600ms var(--appear); }
+  }
+  @media (min-width: 1024px) { .panel { padding: var(--space-64); } }
+  @keyframes sunrise { from { transform: translateY(24px); } }
+</style>

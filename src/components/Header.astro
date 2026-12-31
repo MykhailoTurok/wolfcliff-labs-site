@@ -1,0 +1,146 @@
+---
+import Arrow from './Arrow.astro';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { getDictionary } from '../i18n';
+import { pagePath, type Locale, type PageKey } from '../lib/paths';
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+  overNight: boolean;
+}
+const { locale, page, overNight } = Astro.props;
+const t = getDictionary(locale);
+const other: Locale = locale === 'uk' ? 'en' : 'uk';
+const home = pagePath('home', locale);
+const links = [
+  ['apps', t.nav.apps],
+  ['guides', t.nav.guides],
+  ['clients', t.nav.clients],
+  ['about', t.nav.about],
+] as const;
+---
+
+<header class="header" data-header data-theme={overNight ? 'dark' : undefined}>
+  <div class="wrap bar">
+    <a class="home" href={home}><Logo /></a>
+    <nav class="menu" aria-label={t.common.navLabel} data-menu id="menu">
+      <ul>
+        {links.map(([id, label], i) => <li style={`--i:${i}`}><a href={`${home}#${id}`}>{label}</a></li>)}
+      </ul>
+      <a class="button cta" style="--i:4" href={`${home}#contact`}>{t.common.idea}<Arrow /></a>
+    </nav>
+    <div class="tools">
+      <a class="language" href={pagePath(page, other)} lang={other} hreflang={other}>{t.common.otherLanguage}</a>
+      <ThemeToggle label={t.common.theme} />
+      <button
+        class="burger"
+        type="button"
+        aria-controls="menu"
+        aria-expanded="false"
+        aria-label={t.common.menu}
+        data-menu-button
+        data-open={t.common.menu}
+        data-close={t.common.closeMenu}
+      >
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    background: var(--background);
+    color: var(--text);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--border);
+  }
+  .header[data-theme='dark']::after { opacity: 0; }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+    min-height: var(--header-height);
+  }
+  .home { display: flex; align-items: center; min-width: 0; min-height: 3rem; margin-right: auto; }
+  .menu { order: 3; width: 100%; padding-bottom: var(--space-24); }
+  .menu ul a, .language {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: var(--space-12);
+    border-radius: var(--radius-small);
+    color: var(--text);
+    font: var(--type-button);
+    text-decoration: none;
+  }
+  .menu ul a:hover, .language:hover { background: var(--tint); color: var(--primary); }
+  .tools { display: flex; flex: none; align-items: center; }
+  /* On a phone the theme switch lives in the footer. */
+  @media (max-width: 599.98px) { .tools > :global(.toggle) { display: none !important; } }
+  @media (max-width: 359.98px) { .language { padding-inline: var(--space-4); } }
+  .cta { margin-top: var(--space-12); }
+  .burger {
+    display: none;
+    place-content: center;
+    gap: 0.5rem;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .burger span { width: 1.375rem; height: 2px; border-radius: 1px; background: currentColor; }
+  [data-open] .burger span:first-child { transform: translateY(0.3125rem) rotate(45deg); }
+  [data-open] .burger span:last-child { transform: translateY(-0.3125rem) rotate(-45deg); }
+
+  @media (max-width: 1023.98px) {
+    :global(.js) .bar { flex-wrap: nowrap; }
+    :global(.js) .burger { display: grid; }
+    /* Without a script the menu simply stands under the logo and does not follow the page. */
+    :global(html:not(.js)) .header { position: static; }
+    :global(.js) .menu {
+      position: absolute;
+      inset: 100% 0 auto;
+      max-height: calc(100svh - var(--header-height));
+      overflow-y: auto;
+      padding: var(--space-8) var(--space-4) var(--space-24);
+      background: var(--background);
+      border-bottom: 1px solid var(--border);
+      visibility: hidden;
+      clip-path: inset(0 0 100%);
+    }
+    :global(.js) .menu .cta { display: flex; margin-inline: var(--space-12); }
+    :global(.js) [data-open] .menu { visibility: visible; clip-path: inset(0); }
+    @media (prefers-reduced-motion: no-preference) {
+      .burger span { transition: transform 200ms var(--appear); }
+      :global(.js) .menu { transition: clip-path 200ms var(--leave), visibility 0s 200ms; }
+      :global(.js) [data-open] .menu { transition: clip-path 350ms var(--appear), visibility 0s; }
+      :global(.js) [data-open] .menu li, :global(.js) [data-open] .menu .cta {
+        animation: item 350ms var(--appear) calc(var(--i) * 40ms) backwards;
+      }
+    }
+  }
+  @keyframes item { from { opacity: 0; transform: translateY(-16px); } }
+
+  @media (min-width: 1024px) {
+    .bar { flex-wrap: nowrap; }
+    .menu { order: 0; width: auto; padding: 0; display: flex; align-items: center; gap: var(--space-8); }
+    .menu ul { display: flex; }
+    .cta { order: 1; margin: 0; min-height: 3rem; padding-block: var(--space-8); }
+  }
+</style>
