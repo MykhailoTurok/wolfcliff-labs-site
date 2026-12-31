@@ -1,0 +1,18 @@
+---
+import ProjectDetails from './ProjectDetails.astro';
+import Base from '../layouts/Base.astro';
+import { getDictionary } from '../i18n';
+import type { Locale } from '../lib/paths';
+import { projects, type ProjectId } from '../projects';
+interface Props { locale: Locale; id: ProjectId }
+const { locale, id } = Astro.props;
+const text = getDictionary(locale).work[id];
+---
+
+<Base locale={locale} page={`projects/${id}`} title={`${projects[id].name} | Wolfcliff Labs`} description={`${text.line} ${text.text}`}>
+  <div class="wrap section"><ProjectDetails locale={locale} id={id} /></div>
+</Base>
+
+<style>
+  .wrap { max-width: 64rem; padding-block: var(--space-48) var(--section); }
+</style>

@@ -1,3 +1,4 @@
+import { projectIds, projects } from '../../src/projects';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from '../../src/i18n/en';
@@ -87,6 +88,14 @@ describe('texts', () => {
   it('keeps the approved MedBase disclaimer word for word', () => {
     expect(uk.work.medbase.note).toBe('MedBase зберігає ваші документи, але не ставить діагнозів і не замінює лікаря.');
     expect(en.work.medbase.note).toBe('MedBase stores your documents. It does not diagnose and does not replace a doctor.');
+  });
+  it('describes every picture and every feature of a project', () => {
+    for (const [locale, t] of [['uk', uk], ['en', en]] as const) {
+      for (const id of projectIds) {
+        expect(t.work[id].shots, `${id} ${locale}`).toHaveLength(projects[id].shots(locale).length);
+        expect(projects[id].icons).toHaveLength(t.work[id].features.length);
+      }
+    }
   });
   it('writes the date in the language of the page', () => {
     expect(formatDate('2026-12-31', 'en')).toBe('December 31, 2026');

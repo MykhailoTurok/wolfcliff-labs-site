@@ -1,0 +1,58 @@
+---
+import Arrow from './Arrow.astro';
+import Icon from './Icon.astro';
+import ProjectMark from './ProjectMark.astro';
+import '../styles/project.css';
+import { getDictionary } from '../i18n';
+import { href, pagePath, type Locale } from '../lib/paths';
+import { projects, type ProjectId } from '../projects';
+interface Props { locale: Locale; id: ProjectId }
+const { locale, id } = Astro.props;
+const t = getDictionary(locale);
+const facts = projects[id];
+const text = t.work[id];
+const shots = facts.shots(locale);
+const [width, height] = facts.screen === 'phone' ? [480, 1069] : [1400, 852];
+---
+
+<article class="project" data-project-details>
+  <header class="project-head">
+    <ProjectMark id={id} />
+    <div>
+      <p class="project-kind">{text.kind}{facts.client && <span class="project-tag">{t.work.client}</span>}{facts.building && <span class="project-tag">{t.work.status}</span>}</p>
+      <h1 id="project-title" translate="no">{facts.name}</h1>
+    </div>
+  </header>
+  <p class="project-line">{text.line}</p>
+  <p>{text.about}</p>
+
+  <section class:list={['project-shots', `project-shots--${facts.screen}`]} style={`--stage:var(--stage-${id})`} aria-label={t.work.screens} tabindex="0">
+    {shots.map((file, i) => (
+      <figure>
+        <img src={href(`projects/${file}`)} alt={text.shots[i]} width={width} height={height} decoding="async" loading={i > 2 ? 'lazy' : 'eager'} />
+        <figcaption aria-hidden="true">{text.shots[i]}</figcaption>
+      </figure>
+    ))}
+  </section>
+  <p class="project-source">{text.source}</p>
+
+  <h2>{facts.designOnly ? t.work.willDo : t.work.does}</h2>
+  <ul class="project-features">
+    {text.features.map((feature, i) => {
+      const icon = facts.icons[i];
+      return <li>{icon && <Icon name={icon} />}<span>{feature}</span></li>;
+    })}
+  </ul>
+
+  <h2>{t.work.facts}</h2>
+  <dl class="project-facts">
+    {text.facts.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl>
+  <ul class="project-stack" lang="en" translate="no">{facts.stack.map((name) => <li>{name}</li>)}</ul>
+  {text.note && <p class="project-note">{text.note}</p>}
+
+  <div class="actions">
+    <a class="button" href={`${pagePath('home', locale)}#contact`}>{t.common.idea}<Arrow /></a>
+    <a class="button button--outline" href={`${pagePath('home', locale)}#work`} data-all-projects>{t.work.all}</a>
+  </div>
+</article>

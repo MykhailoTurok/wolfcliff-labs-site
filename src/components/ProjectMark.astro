@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { href } from '../lib/paths';
+import { projects, type IconName, type ProjectId } from '../projects';
+interface Props { id: ProjectId }
+const { mark } = projects[Astro.props.id];
+const isFile = mark.endsWith('.webp');
+---
+
+{isFile
+  ? <img class="project-mark" src={href(`projects/${mark}`)} alt="" width="128" height="128" loading="lazy" decoding="async" />
+  : <span class="project-mark"><Icon name={mark as IconName} /></span>}

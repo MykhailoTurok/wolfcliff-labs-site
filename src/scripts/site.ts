@@ -1,6 +1,16 @@
+import { startProjects } from './projects';
 import { startScrub } from './scrub';
 
 const root = document.documentElement;
+
+startProjects();
+// A project opened in the window and then reloaded shares its history with the home page: Back must load it.
+const loadedPath = location.pathname;
+if (!document.querySelector('[data-project-dialog]')) {
+  addEventListener('popstate', () => {
+    if (location.pathname !== loadedPath) location.reload();
+  });
+}
 
 /* ---------- entrance of blocks ---------- */
 const reveal = new IntersectionObserver(

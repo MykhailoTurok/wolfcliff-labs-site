@@ -1,4 +1,4 @@
-/* The only colours outside the brand tokens: the sky of the scene and MedBase's own palette. */
+/* The only colours outside the brand tokens: the sky of the scene and the stages the screens of the projects stand on. */
 :root {
   --sky-1: #0b2136;
   --sky-2: #123250;
@@ -8,16 +8,31 @@
   --day-3: #f5f9fb;
 }
 :root, [data-theme="light"] {
-  --medbase: #145c52;
-  --medbase-on: #fbf8f3;
+  --stage-medbase: #d5e8e2;
+  --stage-wisher: #fbe3cf;
+  --stage-stirden: #f8d9ce;
+  --stage-criptohelper: #d3e4f0;
+  --on-stage: #0f2a43;
+  --bezel: #0b2136;
+  --shade: rgb(11 33 54 / 0.6);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --medbase: #6cc4b3;
-    --medbase-on: #151311;
+    --stage-medbase: #1b4a47;
+    --stage-wisher: #5a3d33;
+    --stage-stirden: #53302a;
+    --stage-criptohelper: #1f4a6d;
+    --on-stage: #f5f9fb;
+    --bezel: #071626;
+    --shade: rgb(4 14 24 / 0.75);
   }
 }
 [data-theme="dark"] {
-  --medbase: #6cc4b3;
-  --medbase-on: #151311;
+  --stage-medbase: #1b4a47;
+  --stage-wisher: #5a3d33;
+  --stage-stirden: #53302a;
+  --stage-criptohelper: #1f4a6d;
+  --on-stage: #f5f9fb;
+  --bezel: #071626;
+  --shade: rgb(4 14 24 / 0.75);
 }

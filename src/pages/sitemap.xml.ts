@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { absolute, pagePath, type Locale, type PageKey } from '../lib/paths';
+import { projectIds } from '../projects';
 
-const pages: PageKey[] = ['home', 'privacy'];
+const pages: PageKey[] = ['home', ...projectIds.map((id) => `projects/${id}` as const), 'privacy'];
 const locales: Locale[] = ['en', 'uk'];
 
 export const GET: APIRoute = ({ site }) => {

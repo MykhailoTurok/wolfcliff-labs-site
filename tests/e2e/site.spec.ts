@@ -23,7 +23,7 @@ test('no errors, no foreign requests, no cookies', async ({ page, context, baseU
   page.on('console', (m) => m.type() === 'error' && !m.text().includes(hidden) && problems.push(m.text()));
   page.on('pageerror', (e) => problems.push(e.message));
   page.on('request', (r) => !r.url().startsWith(new URL(baseURL!).origin) && !r.url().startsWith('data:') && problems.push(r.url()));
-  for (const path of ['', 'uk/', 'privacy/', 'uk/privacy/']) await page.goto(path);
+  for (const path of ['', 'uk/', 'privacy/', 'uk/privacy/', 'projects/medbase/', 'uk/projects/criptohelper/']) await page.goto(path);
   expect(problems).toEqual([]);
   expect(await context.cookies()).toEqual([]);
 });
@@ -132,7 +132,6 @@ test('projects: four in one section, and the deck is spread out by the time it c
   const cards = page.locator('#work .deck article');
   await expect(cards).toHaveCount(4);
   await expect(cards.locator('h3')).toHaveText(['MedBase', 'Wisher', 'Stirden', 'CriptoHelper']);
-  await expect(page.locator('#work')).toContainText('не є фінансовою порадою');
   await page.evaluate(() => {
     const box = document.querySelector('#work .deck')!.getBoundingClientRect();
     scrollTo(0, scrollY + box.top + box.height / 2 - innerHeight / 2);
@@ -143,6 +142,68 @@ test('projects: four in one section, and the deck is spread out by the time it c
       return transform === 'none' || new DOMMatrix(transform).isIdentity;
     })))
     .toBe(true);
+});
+
+test('a card opens its project in a window with its own address, and every way of closing leads back', async ({ page }) => {
+  await page.goto('uk/#work');
+  const dialog = page.locator('[data-project-dialog]');
+  const open = async () => {
+    await page.getByRole('link', { name: 'Wisher' }).click();
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/\/uk\/projects\/wisher\/$/);
+    await expect(page).toHaveTitle('Wisher | Wolfcliff Labs');
+    await expect(dialog.getByRole('heading', { level: 1 })).toHaveText('Wisher');
+  };
+  const closed = async () => {
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/uk\/#work$/);
+    await expect(page).toHaveTitle(/^Wolfcliff Labs/);
+  };
+  const ways = [
+    () => dialog.getByRole('button', { name: 'Закрити' }).click(),
+    () => page.keyboard.press('Escape'),
+    () => page.mouse.click(5, 5),
+    () => page.evaluate(() => history.back()),
+  ];
+  for (const close of ways) {
+    await open();
+    await close();
+    await closed();
+  }
+  await expect(page.getByRole('link', { name: 'Wisher' })).toBeFocused();
+  const pictures = dialog.locator('img');
+  await page.evaluate(() => history.forward());
+  await expect(dialog).toBeVisible();
+  for (const picture of await pictures.all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  }
+});
+
+test('the open project window is accessible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('uk/#work');
+  await showAll(page);
+  await page.getByRole('link', { name: 'Stirden' }).click();
+  await expect(page.locator('[data-project-dialog]')).toContainText('для клієнта');
+  const { violations } = await new AxeBuilder({ page }).include('[data-project-dialog]').analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+});
+
+test('a project link opens as a page, also after a reload, and Back then returns home', async ({ page }) => {
+  await page.goto('uk/projects/medbase/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('MedBase');
+  await expect(page.locator('main')).toContainText('не замінює лікаря');
+  await page.locator('header').getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/site\/projects\/medbase\/$/);
+  await page.goto('uk/#work');
+  await page.getByRole('link', { name: 'CriptoHelper' }).click();
+  await expect(page.locator('[data-project-dialog]')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('CriptoHelper');
+  await expect(page.locator('main')).toContainText('не є фінансовою порадою');
+  await page.goBack();
+  await expect(page.locator('#work')).toBeVisible();
 });
 
 test('header leaves its night colours after an immediate jump down the page', async ({ page }) => {
@@ -219,22 +280,37 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('fits the width from 320 px and with text at 200%', async ({ page }) => {
-  for (const width of [320, 375, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of ['', 'uk/', 'uk/privacy/']) {
+for (const path of ['', 'uk/', 'uk/privacy/', 'uk/projects/medbase/', 'projects/criptohelper/']) {
+  test(`fits the width from 320 px: /${path}`, async ({ page }) => {
+    for (const width of [320, 375, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow, `${path} at ${width}`).toBeLessThanOrEqual(0);
     }
-  }
+  });
+}
+
+test('nothing is cut off with text at 200%', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('uk/');
-  await page.addStyleTag({ content: 'html{font-size:200%}' });
-  const cut = await page.evaluate(() =>
-    [...document.querySelectorAll('main h1, main h2, main h3, main p, main a')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.textContent?.trim()),
-  );
-  expect(cut).toEqual([]);
+  for (const path of ['uk/', 'projects/criptohelper/']) {
+    await page.goto(path);
+    await page.addStyleTag({ content: 'html{font-size:200%}' });
+    const cut = await page.evaluate(() =>
+      [...document.querySelectorAll('main h1, main h2, main h3, main p, main a')].filter((el) => el.getBoundingClientRect().right > innerWidth + 1).map((el) => el.textContent?.trim()),
+    );
+    expect(cut, path).toEqual([]);
+  }
+});
+
+test('without a script a card is an ordinary link to the page of the project', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`${baseURL}uk/#work`);
+  await page.getByRole('link', { name: 'Stirden' }).click();
+  await expect(page).toHaveURL(/\/uk\/projects\/stirden\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stirden');
+  await context.close();
 });
 
 test('touch targets are at least 48 px high', async ({ page }) => {
@@ -252,7 +328,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`accessibility, ${colorScheme} theme`, async ({ page, browserName }) => {
     test.skip(browserName === 'firefox', 'the same engine-independent rules run in the other browsers');
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const path of ['', 'uk/', 'privacy/', 'uk/privacy/', 'no-such-page/']) {
+    for (const path of ['', 'uk/', 'privacy/', 'uk/privacy/', 'no-such-page/', 'uk/projects/wisher/', 'projects/criptohelper/']) {
       await page.goto(path);
       await showAll(page);
       await page.waitForTimeout(250);
