@@ -17,6 +17,7 @@ const home = pagePath('home', locale);
 const links = [
   ['apps', t.nav.apps],
   ['guides', t.nav.guides],
+  ['work', t.nav.work],
   ['clients', t.nav.clients],
   ['about', t.nav.about],
 ] as const;
@@ -29,7 +30,7 @@ const links = [
       <ul>
         {links.map(([id, label], i) => <li style={`--i:${i}`}><a href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
-      <a class="button cta" style="--i:4" href={`${home}#contact`}>{t.common.idea}<Arrow /></a>
+      <a class="button cta" style="--i:5" href={`${home}#contact`}>{t.common.idea}<Arrow /></a>
     </nav>
     <div class="tools">
       <a class="language" href={pagePath(page, other)} lang={other} hreflang={other}>{t.common.otherLanguage}</a>
@@ -108,7 +109,7 @@ const links = [
   [data-open] .burger span:first-child { transform: translateY(0.3125rem) rotate(45deg); }
   [data-open] .burger span:last-child { transform: translateY(-0.3125rem) rotate(-45deg); }
 
-  @media (max-width: 63.99em) {
+  @media (max-width: 71.99em) {
     :global(.js) .bar { flex-wrap: nowrap; }
     :global(.js) .burger { display: grid; }
     /* Without a script the menu simply stands under the logo and does not follow the page. */
@@ -137,7 +138,7 @@ const links = [
   }
   @keyframes item { from { opacity: 0; transform: translateY(-16px); } }
 
-  @media (min-width: 64em) {
+  @media (min-width: 72em) {
     .bar { flex-wrap: nowrap; }
     .menu { order: 0; width: auto; padding: 0; display: flex; align-items: center; gap: var(--space-8); }
     .menu ul { display: flex; }

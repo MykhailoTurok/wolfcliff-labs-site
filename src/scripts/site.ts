@@ -95,7 +95,7 @@ if (menuButton && menu && header) {
   header.addEventListener('focusout', (event) => {
     if (event.relatedTarget && !header.contains(event.relatedTarget as Node)) setOpen(false);
   });
-  matchMedia('(min-width: 64em)').addEventListener('change', () => setOpen(false));
+  matchMedia('(min-width: 72em)').addEventListener('change', () => setOpen(false));
 }
 
 /* ---------- copy the address ---------- */

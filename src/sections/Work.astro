@@ -1,0 +1,99 @@
+---
+import { getDictionary } from '../i18n';
+import { peak, toPoints, type Face } from '../scene/peaks';
+import type { Locale } from '../lib/paths';
+interface Props { locale: Locale }
+const dictionary = getDictionary(Astro.props.locale);
+const t = dictionary.work;
+
+// Stack: from the README of each project. `building` puts the "in development" label on the card.
+const projects = [
+  { name: 'Stirden', ...t.stirden, building: false, stack: ['React Native', 'Expo', 'Supabase'] },
+  { name: 'Wisher', ...t.wisher, building: true, stack: ['React Native', 'Expo', 'Supabase'] },
+  { name: 'CriptoHelper', ...t.criptohelper, building: true, stack: ['Python', 'Tauri', 'Telegram'] },
+] as const;
+
+const fill: Record<Face, string> = { lit: 'var(--mountain-5)', shade: 'var(--mountain-6)', snowLit: 'var(--mountain-7)', snowShade: 'var(--mountain-2)' };
+// Stirden: a streak, every day a little higher than the one before.
+const streak = [70, 130, 190, 250, 316].map((x, i) => peak({ x, y: 138 - i * 23, left: 50 + i * 5, right: 50 + i * 5, base: 200, snow: 0.3 }));
+// CriptoHelper: the market as a ridge.
+const ridge = [[24, 142], [84, 104], [132, 126], [196, 72], [246, 98], [308, 48], [376, 82]] as const;
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <h2 id="work-title" data-reveal>{t.title}</h2>
+    <p class="muted" data-reveal style="--i:1">{t.text}</p>
+    <div class="deck" data-scene="cover">
+      {projects.map((project, i) => (
+        <article class="card scrub" style={`--kf:deal;--from:.04;--to:.38;--side:${1 - i}`}>
+          <svg class="art" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            {i === 0 && (
+              <Fragment>
+                <circle cx="352" cy="38" r="20" style="fill:var(--accent)" />
+                {streak.map((facets) => facets.map((f) => <polygon points={toPoints(f.points)} style={`fill:${fill[f.face]}`} />))}
+              </Fragment>
+            )}
+            {i === 1 && (
+              <Fragment>
+                <polygon points="130,92 200,112 200,196 130,172" style="fill:var(--mountain-5)" />
+                <polygon points="270,92 200,112 200,196 270,172" style="fill:var(--mountain-6)" />
+                <polygon points="118,72 200,94 200,120 118,96" style="fill:var(--mountain-4)" />
+                <polygon points="282,72 200,94 200,120 282,96" style="fill:var(--mountain-5)" />
+                <polygon points="118,72 200,52 282,72 200,94" style="fill:var(--mountain-3)" />
+                <polygon points="188,91 200,94 212,91 212,192 200,196 188,192" style="fill:var(--accent)" />
+                <polygon points="200,72 150,28 144,60" style="fill:var(--accent)" />
+                <polygon points="200,72 250,28 256,60" style="fill:var(--accent)" />
+              </Fragment>
+            )}
+            {i === 2 && (
+              <Fragment>
+                <polygon points={`24,180 ${ridge.map((p) => p.join()).join(' ')} 376,180`} style="fill:var(--mountain-5)" />
+                <polygon points="84,104 132,126 150,180 96,180" style="fill:var(--mountain-6)" />
+                <polygon points="196,72 246,98 262,180 206,180" style="fill:var(--mountain-6)" />
+                <polygon points="308,48 376,82 376,180 318,180" style="fill:var(--mountain-6)" />
+                <polyline points={ridge.map((p) => p.join()).join(' ')} style="fill:none;stroke:var(--accent);stroke-width:4;stroke-linejoin:round;stroke-linecap:round" />
+                {ridge.slice(1, 6).map(([x, y]) => <circle cx={x} cy={y} r="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:4" />)}
+              </Fragment>
+            )}
+          </svg>
+          <div class="body">
+            <p class="kind">{project.kind}{project.building && <span class="status">{dictionary.products.status}</span>}</p>
+            <h3 translate="no">{project.name}</h3>
+            <p class="line">{project.line}</p>
+            <p>{project.text}</p>
+            {'note' in project && project.note && <p class="muted small">{project.note}</p>}
+            <ul class="stack" lang="en">{project.stack.map((name) => <li>{name}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .work { background: var(--background); padding-top: 0; }
+  .work .wrap > .muted { margin-top: var(--space-12); }
+  .deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); margin-top: var(--space-32); }
+  .card { display: flex; flex-direction: column; padding: 0; }
+  .card::after { display: none; }
+  .art { width: 100%; height: 10rem; background: var(--tint); }
+  .body { display: flex; flex: 1; flex-direction: column; gap: var(--space-12); padding: var(--space-24); }
+  .kind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); color: var(--text-muted); font: var(--type-caption); }
+  .status { padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); background: var(--tint); color: var(--primary); font-weight: 600; }
+  h3 { font: var(--type-subtitle); }
+  .line { font: var(--type-card-title); }
+  .small { font: var(--type-caption); }
+  .stack { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: auto; padding-top: var(--space-12); }
+  .stack li { padding: var(--space-4) var(--space-12); border: 1px solid var(--border); border-radius: var(--radius-full); font: var(--type-caption); }
+  @media (min-width: 64em) {
+    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-48); }
+    .card:nth-child(2) { z-index: 1; }
+  }
+  /* On a wide screen the cards lie in one pile and are dealt out; in one column each rises from the side. */
+  @keyframes deal {
+    from { transform: translateX(calc(var(--side) * var(--deal-x, 0px))) translateY(var(--deal-y, 40px)) rotate(calc(var(--side) * var(--deal-turn, 0deg))); }
+    to { transform: none; }
+  }
+  @media (min-width: 64em) { .deck { --deal-x: calc(100% + var(--space-24)); --deal-y: 60px; --deal-turn: 7deg; } }
+</style>

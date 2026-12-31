@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../sections/Hero.astro';
 import Products from '../sections/Products.astro';
+import Work from '../sections/Work.astro';
 import Clients from '../sections/Clients.astro';
 import Process from '../sections/Process.astro';
 import About from '../sections/About.astro';
@@ -19,6 +20,7 @@ const { meta } = getDictionary(locale);
 <Base locale={locale} page="home" title={meta.title} description={meta.description}>
   <Hero locale={locale} />
   <Products locale={locale} />
+  <Work locale={locale} />
   <Clients locale={locale} />
   <Process locale={locale} />
   <About locale={locale} />

@@ -3,6 +3,15 @@ export interface Titled {
   text: string;
 }
 
+export interface Project {
+  /** Kind of product, for the label. */
+  kind: string;
+  line: string;
+  text: string;
+  /** Something the reader has to know, in plain words. */
+  note?: string;
+}
+
 export interface Dictionary {
   meta: { title: string; description: string; imageAlt: string };
   common: {
@@ -18,7 +27,7 @@ export interface Dictionary {
     privacy: string;
     home: string;
   };
-  nav: { apps: string; guides: string; clients: string; about: string };
+  nav: { work: string; apps: string; guides: string; clients: string; about: string };
   hero: { lead: string };
   products: {
     title: string;
@@ -29,6 +38,7 @@ export interface Dictionary {
     guidesTitle: string;
     guidesText: string;
   };
+  work: { title: string; text: string; stirden: Project; wisher: Project; criptohelper: Project };
   clients: { title: string; text: string; make: [string, string, string]; price: string };
   process: { note: string; steps: [Titled, Titled, Titled, Titled, Titled] };
   about: {
@@ -82,7 +92,7 @@ export const en: Dictionary = {
     privacy: 'Privacy',
     home: 'Go home',
   },
-  nav: { apps: 'Apps', guides: 'Guides', clients: 'For clients', about: 'About' },
+  nav: { work: 'Work', apps: 'Apps', guides: 'Guides', clients: 'For clients', about: 'About' },
   hero: {
     lead: 'Wolfcliff Labs makes its own apps, guides and courses and builds digital products for clients.',
   },
@@ -95,6 +105,26 @@ export const en: Dictionary = {
     guidesTitle: 'Guides and courses',
     guidesText:
       'Our materials will appear here. For each one we’ll tell you who it is for, what is inside and what you’ll be able to do.',
+  },
+  work: {
+    title: 'What we work on',
+    text: 'Projects our team has built or is building now.',
+    stirden: {
+      kind: 'Fitness',
+      line: 'Training that turns into a streak.',
+      text: 'Challenges, squads, an AI mentor and a calendar that shows every completed day.',
+    },
+    wisher: {
+      kind: 'Gifts and events',
+      line: 'Make gift-giving unforgettable.',
+      text: 'It keeps track of friends’ birthdays, helps you organize celebrations and share wishlists.',
+    },
+    criptohelper: {
+      kind: 'Crypto market',
+      line: 'Market signals with a probability estimate.',
+      text: 'It combines technical analysis, sentiment and market conditions and sends signals to Telegram.',
+      note: 'The signals are not financial advice and do not guarantee a result.',
+    },
   },
   clients: {
     title: 'Have an idea for an app?',

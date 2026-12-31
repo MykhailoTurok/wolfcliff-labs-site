@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const ROOT = 'http://localhost:4392/';
-const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1024;
+const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 0) < 1152;
 const showAll = (page: Page) =>
   page.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-in')));
 const withoutTimelines = (page: Page) =>
@@ -51,7 +51,7 @@ test('remembers the chosen theme', async ({ page }) => {
 
 test('menu links lead to their sections', async ({ page }) => {
   await page.goto('');
-  for (const id of ['apps', 'guides', 'clients', 'about', 'contact']) {
+  for (const id of ['apps', 'guides', 'work', 'clients', 'about', 'contact']) {
     if (isPhone(page)) await page.locator('[data-menu-button]').click();
     await page.locator(`header [data-menu] a[href$="#${id}"]`).click();
     await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -128,6 +128,24 @@ test('a jump to the products shows their heading', async ({ page }) => {
     const gap = () => page.evaluate(() => document.querySelector('#products-title')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom);
     await expect.poll(gap, { message: id }).toBeGreaterThanOrEqual(0);
   }
+});
+
+test('portfolio: three projects, and the deck is spread out by the time it can be read', async ({ page }) => {
+  await page.goto('uk/');
+  const cards = page.locator('#work article');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.locator('h3')).toHaveText(['Stirden', 'Wisher', 'CriptoHelper']);
+  await expect(page.locator('#work')).toContainText('не є фінансовою порадою');
+  await page.evaluate(() => {
+    const box = document.querySelector('#work .deck')!.getBoundingClientRect();
+    scrollTo(0, scrollY + box.top + box.height / 2 - innerHeight / 2);
+  });
+  await expect
+    .poll(() => cards.evaluateAll((all) => all.every((el) => {
+      const { transform } = getComputedStyle(el);
+      return transform === 'none' || new DOMMatrix(transform).isIdentity;
+    })))
+    .toBe(true);
 });
 
 test('focus ring uses the colour of the surface it stands on', async ({ page, browserName }) => {
