@@ -27,18 +27,10 @@ export interface Dictionary {
     privacy: string;
     home: string;
   };
-  nav: { work: string; apps: string; guides: string; clients: string; about: string };
+  nav: { work: string; guides: string; clients: string; about: string };
   hero: { lead: string };
-  products: {
-    title: string;
-    status: string;
-    line: string;
-    text: string;
-    disclaimer: string;
-    guidesTitle: string;
-    guidesText: string;
-  };
-  work: { title: string; text: string; stirden: Project; wisher: Project; criptohelper: Project };
+  work: { title: string; text: string; status: string; medbase: Project; wisher: Project; stirden: Project; criptohelper: Project };
+  guides: Titled;
   clients: { title: string; text: string; make: [string, string, string]; price: string };
   process: { note: string; steps: [Titled, Titled, Titled, Titled, Titled] };
   about: {
@@ -88,27 +80,24 @@ export const en: Dictionary = {
     otherLanguage: 'Українська',
     theme: 'Dark theme',
     idea: 'Share your idea',
-    products: 'See our products',
+    products: 'See our projects',
     privacy: 'Privacy',
     home: 'Go home',
   },
-  nav: { work: 'Work', apps: 'Apps', guides: 'Guides', clients: 'For clients', about: 'About' },
+  nav: { work: 'Projects', guides: 'Guides', clients: 'For clients', about: 'About' },
   hero: {
     lead: 'Wolfcliff Labs makes its own apps, guides and courses and builds digital products for clients.',
   },
-  products: {
-    title: 'What we make',
-    status: 'In development',
-    line: 'Lab results, scans and prescriptions in one place.',
-    text: 'It stores your medical records and helps you find the right document before a doctor’s visit.',
-    disclaimer: 'MedBase stores your documents. It does not diagnose and does not replace a doctor.',
-    guidesTitle: 'Guides and courses',
-    guidesText:
-      'Our materials will appear here. For each one we’ll tell you who it is for, what is inside and what you’ll be able to do.',
-  },
   work: {
-    title: 'What we work on',
-    text: 'Projects our team has built or is building now.',
+    title: 'Projects',
+    text: 'What our team has built or is building now.',
+    status: 'In development',
+    medbase: {
+      kind: 'Medical records',
+      line: 'Lab results, scans and prescriptions in one place.',
+      text: 'It stores your medical records and helps you find the right document before a doctor’s visit.',
+      note: 'MedBase stores your documents. It does not diagnose and does not replace a doctor.',
+    },
     stirden: {
       kind: 'Fitness',
       line: 'Training that turns into a streak.',
@@ -125,6 +114,10 @@ export const en: Dictionary = {
       text: 'It combines technical analysis, sentiment and market conditions and sends signals to Telegram.',
       note: 'The signals are not financial advice and do not guarantee a result.',
     },
+  },
+  guides: {
+    title: 'Guides and courses',
+    text: 'Our materials will appear here. For each one we’ll tell you who it is for, what is inside and what you’ll be able to do.',
   },
   clients: {
     title: 'Have an idea for an app?',

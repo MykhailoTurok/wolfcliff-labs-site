@@ -51,7 +51,7 @@ test('remembers the chosen theme', async ({ page }) => {
 
 test('menu links lead to their sections', async ({ page }) => {
   await page.goto('');
-  for (const id of ['apps', 'guides', 'work', 'clients', 'about', 'contact']) {
+  for (const id of ['work', 'guides', 'clients', 'about', 'contact']) {
     if (isPhone(page)) await page.locator('[data-menu-button]').click();
     await page.locator(`header [data-menu] a[href$="#${id}"]`).click();
     await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -121,20 +121,17 @@ test('mountains and the sun stay below the hero text', async ({ page }) => {
   }
 });
 
-test('a jump to the products shows their heading', async ({ page }) => {
-  for (const id of ['apps', 'guides']) {
-    await page.goto(`uk/#${id}`);
-    if (id === 'guides' && isPhone(page)) continue; // One column there: the card has its own heading.
-    const gap = () => page.evaluate(() => document.querySelector('#products-title')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom);
-    await expect.poll(gap, { message: id }).toBeGreaterThanOrEqual(0);
-  }
+test('a jump to the projects shows their heading', async ({ page }) => {
+  await page.goto('uk/#work');
+  const gap = () => page.evaluate(() => document.querySelector('#work-title')!.getBoundingClientRect().top - document.querySelector('header')!.getBoundingClientRect().bottom);
+  await expect.poll(gap).toBeGreaterThanOrEqual(0);
 });
 
-test('portfolio: three projects, and the deck is spread out by the time it can be read', async ({ page }) => {
+test('projects: four in one section, and the deck is spread out by the time it can be read', async ({ page }) => {
   await page.goto('uk/');
-  const cards = page.locator('#work article');
-  await expect(cards).toHaveCount(3);
-  await expect(cards.locator('h3')).toHaveText(['Stirden', 'Wisher', 'CriptoHelper']);
+  const cards = page.locator('#work .deck article');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.locator('h3')).toHaveText(['MedBase', 'Wisher', 'Stirden', 'CriptoHelper']);
   await expect(page.locator('#work')).toContainText('не є фінансовою порадою');
   await page.evaluate(() => {
     const box = document.querySelector('#work .deck')!.getBoundingClientRect();

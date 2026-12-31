@@ -15,9 +15,8 @@ const t = getDictionary(locale);
 const other: Locale = locale === 'uk' ? 'en' : 'uk';
 const home = pagePath('home', locale);
 const links = [
-  ['apps', t.nav.apps],
-  ['guides', t.nav.guides],
   ['work', t.nav.work],
+  ['guides', t.nav.guides],
   ['clients', t.nav.clients],
   ['about', t.nav.about],
 ] as const;
@@ -30,7 +29,7 @@ const links = [
       <ul>
         {links.map(([id, label], i) => <li style={`--i:${i}`}><a href={`${home}#${id}`}>{label}</a></li>)}
       </ul>
-      <a class="button cta" style="--i:5" href={`${home}#contact`}>{t.common.idea}<Arrow /></a>
+      <a class="button cta" style="--i:4" href={`${home}#contact`}>{t.common.idea}<Arrow /></a>
     </nav>
     <div class="tools">
       <a class="language" href={pagePath(page, other)} lang={other} hreflang={other}>{t.common.otherLanguage}</a>

@@ -12,7 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDictionary(locale);
 const idea = { href: '#contact', label: t.common.idea };
-const products = { href: '#apps', label: t.common.products };
+const products = { href: '#work', label: t.common.products };
 const actions = config.primaryAction === 'idea' ? [idea, products] : [products, idea];
 const depths = ['far', 'mid', 'near'] as const;
 // A fixed scatter: the same stars on every build.

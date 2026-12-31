@@ -8,8 +8,9 @@ const t = dictionary.work;
 
 // Stack: from the README of each project. `building` puts the "in development" label on the card.
 const projects = [
-  { name: 'Stirden', ...t.stirden, building: false, stack: ['React Native', 'Expo', 'Supabase'] },
+  { name: 'MedBase', ...t.medbase, building: true, stack: ['React Native', 'Expo', 'TypeScript'] },
   { name: 'Wisher', ...t.wisher, building: true, stack: ['React Native', 'Expo', 'Supabase'] },
+  { name: 'Stirden', ...t.stirden, building: false, stack: ['React Native', 'Expo', 'Supabase'] },
   { name: 'CriptoHelper', ...t.criptohelper, building: true, stack: ['Python', 'Tauri', 'Telegram'] },
 ] as const;
 
@@ -26,15 +27,26 @@ const ridge = [[24, 142], [84, 104], [132, 126], [196, 72], [246, 98], [308, 48]
     <p class="muted" data-reveal style="--i:1">{t.text}</p>
     <div class="deck" data-scene="cover">
       {projects.map((project, i) => (
-        <article class="card scrub" style={`--kf:deal;--from:.04;--to:.38;--side:${1 - i}`}>
-          <svg class="art" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-            {i === 0 && (
+        <article class="card scrub" style={`--kf:deal;--from:${i < 2 ? '.02' : '.16'};--to:${i < 2 ? '.26' : '.42'};--side:${i % 2 ? -1 : 1}`}>
+          <svg class="art" viewBox="0 0 400 180" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+            {project.name === 'MedBase' && (
+              <Fragment>
+                <polygon points="146,52 236,34 262,168 172,186" style="fill:var(--mountain-3)" />
+                <polygon points="150,40 250,40 250,190 150,190" style="fill:var(--mountain-7)" />
+                <polygon points="222,40 250,68 250,40" style="fill:var(--tint)" />
+                <polygon points="222,40 222,68 250,68" style="fill:var(--mountain-3)" />
+                <path d="M168 84h64M168 102h64M168 120h40" style="fill:none;stroke:var(--mountain-4);stroke-width:6;stroke-linecap:round" />
+                <polygon points="118,112 176,112 190,128 282,128 282,200 118,200" style="fill:var(--medbase)" />
+                <polygon points="200,128 282,128 282,200 214,200" style="fill:var(--brand-night);opacity:.18" />
+              </Fragment>
+            )}
+            {project.name === 'Stirden' && (
               <Fragment>
                 <circle cx="352" cy="38" r="20" style="fill:var(--accent)" />
                 {streak.map((facets) => facets.map((f) => <polygon points={toPoints(f.points)} style={`fill:${fill[f.face]}`} />))}
               </Fragment>
             )}
-            {i === 1 && (
+            {project.name === 'Wisher' && (
               <Fragment>
                 <polygon points="130,92 200,112 200,196 130,172" style="fill:var(--mountain-5)" />
                 <polygon points="270,92 200,112 200,196 270,172" style="fill:var(--mountain-6)" />
@@ -46,7 +58,7 @@ const ridge = [[24, 142], [84, 104], [132, 126], [196, 72], [246, 98], [308, 48]
                 <polygon points="200,72 250,28 256,60" style="fill:var(--accent)" />
               </Fragment>
             )}
-            {i === 2 && (
+            {project.name === 'CriptoHelper' && (
               <Fragment>
                 <polygon points={`24,180 ${ridge.map((p) => p.join()).join(' ')} 376,180`} style="fill:var(--mountain-5)" />
                 <polygon points="84,104 132,126 150,180 96,180" style="fill:var(--mountain-6)" />
@@ -58,42 +70,53 @@ const ridge = [[24, 142], [84, 104], [132, 126], [196, 72], [246, 98], [308, 48]
             )}
           </svg>
           <div class="body">
-            <p class="kind">{project.kind}{project.building && <span class="status">{dictionary.products.status}</span>}</p>
+            <p class="kind">{project.kind}{project.building && <span class="status">{t.status}</span>}</p>
             <h3 translate="no">{project.name}</h3>
             <p class="line">{project.line}</p>
             <p>{project.text}</p>
-            {'note' in project && project.note && <p class="muted small">{project.note}</p>}
+            {'note' in project && project.note && <p class="note">{project.note}</p>}
             <ul class="stack" lang="en">{project.stack.map((name) => <li>{name}</li>)}</ul>
           </div>
         </article>
       ))}
     </div>
+    <article class="card guides" id="guides" data-reveal>
+      <svg class="icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18,9 c-4,-3 -8,-3 -13,-3 V28 c5,0 9,0 13,3 c4,-3 8,-3 13,-3 V6 c-5,0 -9,0 -13,3 V31"></path></svg>
+      <h3>{dictionary.guides.title}</h3>
+      <p class="muted">{dictionary.guides.text}</p>
+    </article>
   </div>
 </section>
 
 <style>
-  .work { background: var(--background); padding-top: 0; }
+  .work { position: relative; background: var(--background); padding-top: var(--space-64); }
   .work .wrap > .muted { margin-top: var(--space-12); }
   .deck { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); margin-top: var(--space-32); }
-  .card { display: flex; flex-direction: column; padding: 0; }
-  .card::after { display: none; }
+  .deck .card { display: flex; flex-direction: column; padding: 0; }
+  .deck .card::after { display: none; }
   .art { width: 100%; height: 10rem; background: var(--tint); }
   .body { display: flex; flex: 1; flex-direction: column; gap: var(--space-12); padding: var(--space-24); }
   .kind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-12); color: var(--text-muted); font: var(--type-caption); }
   .status { padding: var(--space-4) var(--space-12); border-radius: var(--radius-full); background: var(--tint); color: var(--primary); font-weight: 600; }
   h3 { font: var(--type-subtitle); }
+  .guides h3 { font: var(--type-card-title); }
   .line { font: var(--type-card-title); }
-  .small { font: var(--type-caption); }
+  .note { padding-top: var(--space-12); border-top: 1px solid var(--border); }
+  .guides { display: grid; gap: var(--space-8) var(--space-24); margin-top: var(--space-24); padding: var(--space-24); }
+  .icon { width: 2rem; height: 2rem; color: var(--primary); }
   .stack { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: auto; padding-top: var(--space-12); }
   .stack li { padding: var(--space-4) var(--space-12); border: 1px solid var(--border); border-radius: var(--radius-full); font: var(--type-caption); }
+  @media (min-width: 44em) { .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 64em) {
-    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-48); }
-    .card:nth-child(2) { z-index: 1; }
+    .deck { margin-top: var(--space-48); }
+    .art { height: 13rem; }
+    .body { padding: var(--space-32); }
+    .guides { grid-template-columns: auto 14rem 1fr; align-items: center; padding: var(--space-32); }
   }
-  /* On a wide screen the cards lie in one pile and are dealt out; in one column each rises from the side. */
+  /* On a wide screen the cards lie in two piles and are dealt out; in one column each rises a little. */
   @keyframes deal {
     from { transform: translateX(calc(var(--side) * var(--deal-x, 0px))) translateY(var(--deal-y, 40px)) rotate(calc(var(--side) * var(--deal-turn, 0deg))); }
     to { transform: none; }
   }
-  @media (min-width: 64em) { .deck { --deal-x: calc(100% + var(--space-24)); --deal-y: 60px; --deal-turn: 7deg; } }
+  @media (min-width: 44em) { .deck { --deal-x: calc(50% + var(--space-12)); --deal-y: 60px; --deal-turn: 5deg; } }
 </style>

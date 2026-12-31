@@ -85,8 +85,8 @@ describe('texts', () => {
     for (const text of [...flat(uk), ...flat(en)]) expect(text.trim()).not.toBe('');
   });
   it('keeps the approved MedBase disclaimer word for word', () => {
-    expect(uk.products.disclaimer).toBe('MedBase зберігає ваші документи, але не ставить діагнозів і не замінює лікаря.');
-    expect(en.products.disclaimer).toBe('MedBase stores your documents. It does not diagnose and does not replace a doctor.');
+    expect(uk.work.medbase.note).toBe('MedBase зберігає ваші документи, але не ставить діагнозів і не замінює лікаря.');
+    expect(en.work.medbase.note).toBe('MedBase stores your documents. It does not diagnose and does not replace a doctor.');
   });
   it('writes the date in the language of the page', () => {
     expect(formatDate('2026-12-31', 'en')).toBe('December 31, 2026');
